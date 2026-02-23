@@ -1,0 +1,56 @@
+# Day 01 - Environment Baseline
+
+## Objective
+Establish the real current state on the target stack before changing code.
+
+## Tasks
+1. Confirm `java -version` and switch to JDK 17 if needed.
+2. Confirm `mvn -version`.
+3. Confirm WildFly version is 23.x.
+4. Confirm Oracle datasource target name (`java:/jdbc/RiskDetection`).
+5. Run Oracle schema setup (`databaseOracle/CreditCardFraudDetectionSchema.sql`) on a clean schema.
+6. Build backend and record result.
+7. Run backend tests on JDK 17 and record failures.
+8. Start frontend and record current UI behavior (submit/search/list).
+9. Record backend deployment/API behavior on WildFly 23.
+
+## Evidence to Save
+1. Versions snapshot (Java, Maven, WildFly).
+2. DB schema creation output summary.
+3. Backend build/test output summary.
+4. Deployment outcome summary.
+5. UI/API smoke observations.
+
+## Pass Gate
+1. You can state exactly what works and what fails.
+2. Failures are categorized as environment, code bug, config bug, or data dependency.
+3. No code changes made yet.
+
+## Report Back Format
+1. Versions
+2. DB status
+3. Backend build status
+4. Backend test status
+5. WildFly deploy status
+6. Frontend status
+7. Top 5 blockers
+
+
+
+## My work:
+# docs(plan): capture toolchain baseline and target stack (D01-ENV-01) 
+
+    & "$env:JBOSS_HOME\bin\jboss-cli.bat" --version
+    JBoss Admin Command-line Interface
+    JBOSS_HOME: C:\wildfly-23.0.2.Final\wildfly-23.0.2.Final
+    Release: <connect to the controller and re-run the version command to see the release info>
+    JAVA_HOME: C:\Program Files\Java\jdk-17.0.18
+    java.version: 17.0.18
+    java.vm.vendor: Oracle Corporation
+    java.vm.version: 17.0.18+8-LTS-264
+    os.name: Windows 11
+    os.version: 10.0
+    mvn -version
+    Apache Maven 3.9.10 (5f519b97e944483d878815739f519b2eade0a91d)
+    Maven home: C:\Program Files\apache-maven-3.9.10
+    Target stack = JDK 17 + WildFly 23.0.2.Final + Java EE 8 (javax.*) + Oracle

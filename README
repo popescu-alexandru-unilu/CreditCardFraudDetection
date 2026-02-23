@@ -1,0 +1,28 @@
+# Plan Files Index
+
+This folder contains the project execution plan and day-by-day checklists.
+
+## Rules
+1. Do not skip day gates.
+2. Each day must produce evidence artifacts, not only code changes.
+3. Every major change must map to a thesis claim and RTM row.
+4. Do not tune on the test split.
+5. Keep Track A and Track B results separate.
+
+## Working Mode
+1. I implement all code and scripts.
+2. Codex reviews progress, checks plan compliance, and enforces gates.
+3. If a scope cut is needed, it must be written into `MASTER_PLAN.md` and RTM.
+
+## Order
+1. `MASTER_PLAN.md`
+2. `DAY-01-ENV-BASELINE.md`
+3. `DAY-02-TRACEABILITY-BASELINE.md`
+4. `DAY-03-BACKEND-API-DTO.md`
+5. `DAY-04-RULE-ENGINE-SERVICE.md`
+6. `DAY-05-FRONTEND-DEMO-ORACLE.md`
+7. `DAY-06-IEEE-PREP-SPLIT.md`
+8. `DAY-07-TRACK-A-COMPARISON.md`
+9. `DAY-08-TRACK-B-COMPARISON.md`
+10. `DAY-09-THRESHOLDS-REPORTS-REPRO.md`
+11. `DAY-10-THESIS-EVIDENCE-PACK.md`

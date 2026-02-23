@@ -1,0 +1,35 @@
+# Day 06 - IEEE-CIS Data Prep and Leakage-Safe Split
+
+## Objective
+Build the reproducible dataset foundation for all comparisons.
+
+## Tasks
+1. Create `evaluation/` folder structure and configs.
+2. Add dataset manifest logic (paths, hashes, row counts).
+3. Load `train_transaction.csv` and `train_identity.csv`.
+4. Perform left join on `TransactionID`.
+5. Build merged labeled dataset (`isFraud` from train_transaction).
+6. Sort by `TransactionDT` ascending.
+7. Create fixed time-based split (70/15/15).
+8. Save split assignments and split manifest.
+9. Report class prevalence in train/validation/test.
+10. Add tests/checks for join integrity and split ordering.
+11. Document leakage controls in `evaluation/README.md`.
+
+## Evidence to Save
+1. `dataset_manifest.json`
+2. `split_manifest_v1.json`
+3. `split_assignments.csv`
+4. Split prevalence summary
+5. Integrity test/check outputs
+
+## Pass Gate
+1. All future experiments can reuse the same split.
+2. Split is strictly time-ordered.
+3. No preprocessing fitted on validation/test.
+
+## Report Back Format
+1. Row counts (transaction, identity, merged)
+2. Split sizes and fraud rates
+3. Manifest files created
+4. Leakage controls implemented
