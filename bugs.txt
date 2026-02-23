@@ -1,0 +1,66 @@
+You’re deployed now (backend.war.deployed exists), so the 404 isn’t a deploy failure. It’s almost certainly because your app uses Java EE 8 (javax.*) but you’re running WildFly 32 (Jakarta EE 10). In that mismatch, JAX‑RS endpoints don’t get registered, so /backend/api/transfer returns Not Found.
+Your deploy failed at the JPA layer:
+
+PersistenceException: [PersistenceUnit: riskDetection] Unable to build Hibernate SessionFactory
+That means the app started, hit the DB, and failed to build the Hibernate session — usually missing tables or bad schema. We need the root cause line.
+The StackOverflowError during JSON serialization comes from cyclic references between your entities being returned in the response.
+
+Buggy lines (cause of recursion)
+TransferResponse.java
+
+Line 31
+private List<ActivationRules> rules = new ArrayList<>();
+You’re returning JPA entities directly in the DTO.
+
+TransferMapper.java
+
+Lines 53–55
+List<ActivationRules> triggers = result.getRules();
+r.setRules(triggers==null?Collections.emptyList():triggers);
+This attaches the entity list to the response.
+
+ActivationRules.java
+
+Lines 20–22
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name="RECORD_ID")
+private TransactionRecord record;
+This back‑reference creates a cycle.
+
+TransactionRecord.java
+
+Lines 27–29
+@OneToOne(fetch = FetchType.LAZY)
+@JoinColumn(name="TRANSFER_ID")
+private Transfer transfer;
+Transfer.java
+
+Lines 42–43
+@OneToOne(mappedBy="transfer", fetch=FetchType.LAZY, cascade=CascadeType.ALL)
+private TransactionRecord result;
+Why it crashes
+TransferResponse -> rules -> ActivationRules -> record -> transfer -> result -> rules -> ...
+That infinite loop causes StackOverflow during JSON serialization.
+
+The search button is disabled because loading is true, and you use the same loading for submit and search.
+If a submit is running (or stuck), the search button stays disabled.
+
+Where it happens
+Line 76 (your code):
+
+<button onClick={runSearch} disabled={loading}>
+loading is set in handleSubmit only, so it can stay true while search runs.
+
+
+
+run widfly:$env:JAVA_HOME="C:\Program Files\Java\jdk-17.0.18"
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+$env:JBOSS_HOME="C:\wildfly-23.0.2.Final\wildfly-23.0.2.Final"
+& "$env:JBOSS_HOME\bin\standalone.bat"
+
+
+rebuil+deploy:$env:JBOSS_HOME="C:\wildfly-23.0.2.Final\wildfly-23.0.2.Final"
+cd D:\CreditCardFraudDetection\backend
+mvn clean package
+Remove-Item "$env:JBOSS_HOME\standalone\deployments\backend.war.failed" -ErrorAction SilentlyContinue
+Copy-Item .\target\backend.war "$env:JBOSS_HOME\standalone\deployments\"

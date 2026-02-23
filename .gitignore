@@ -1,0 +1,52 @@
+# Java / Maven
+**/target/
+**/out/
+**/bin/
+**/surefire-reports/
+**/failsafe-reports/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE / Editor
+.idea/
+.vscode/
+*.iml
+*.classpath
+*.project
+*.settings/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / temp
+*.log
+*.tmp
+*.swp
+*.bak
+
+# Env files
+.env
+.env.*
+
+# Local data / models (large artifacts)
+data/
+datasets/
+models/
+backend/data/
+backend/models/
+
+# WildFly / JBoss local runtime (if present in repo)
+**/standalone/log/
+**/standalone/data/
+**/standalone/tmp/
+**/standalone/configuration/application.keystore

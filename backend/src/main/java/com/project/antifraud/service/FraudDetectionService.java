@@ -1,0 +1,170 @@
+package com.project.antifraud.service;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.ejb.Stateless;
+import javax.inject.Inject;
+import javax.ws.rs.NotFoundException;
+import com.project.antifraud.features.FeatureBuilder;
+import com.project.antifraud.ml.ModelScorer;
+import com.project.antifraud.dto.TransferRequest;
+import com.project.antifraud.dto.TransferResponse;
+import com.project.antifraud.dto.TransferStatusResponse;
+import com.project.antifraud.entity.ActivationRules;
+import com.project.antifraud.entity.Assessment;
+import com.project.antifraud.entity.TransactionRecord;
+import com.project.antifraud.entity.Transfer;
+import com.project.antifraud.mapper.TransferMapper;
+import com.project.antifraud.repo.CardDetailsRepo;
+import com.project.antifraud.repo.TransferRepo;
+
+@Stateless
+public  class FraudDetectionService{
+    @Inject
+    private FeatureBuilder featureBuilder;
+    @Inject
+    private ModelScorer modelScorer;
+    @Inject
+    private TransferMapper transferMapper;
+    @Inject
+    private TransferRepo transferRepo;
+    @Inject
+    private CardDetailsRepo cardDetailsRepo;
+    @Inject
+    private  RuleEngine ruleEngine;
+    //we check for existing transfers
+    public Transfer processTransfer(Transfer transfer){
+        // Optional<Transfer> existing=transferRepo.findByExternalRef(transfer.getExternalRef());
+        // if (existing.isPresent()){//we reuse the same externalRef by using isPresent()
+        //     throw new RuntimeException("Transfer is already existing with this external reference");
+
+        // }
+        LocalDateTime from = transfer.getTransferTime().minusMinutes(10);
+        long recentCount = transferRepo.countRecentCardToken(
+            transfer.getCardToken(),
+            from,
+            transfer.getTransferTime()
+        );
+        boolean blacklisted = cardDetailsRepo.isBlackListed(transfer.getCardToken());
+         boolean whitelisted = cardDetailsRepo.isWhiteListed(transfer.getCardToken());
+            FraudEvaluation eval = ruleEngine.evaluate(
+            transfer,
+            recentCount,
+            blacklisted,
+            whitelisted
+         );
+         Mode mode =Mode.fromProp();
+         double rulesP=pRules(eval.getRiskScore());
+         double mlP=(mode == Mode.RULES) ? 0.0 : modelScorer.predictProba(featureBuilder.build(transfer));
+       
+
+         double w = propDouble("scoring.hybrid.weight","0.70");
+         double p= switch(mode){
+            case RULES -> rulesP;
+            case ML -> mlP;
+            case HYBRID -> clamp01(w*mlP +(1.0-w) * rulesP);
+         };
+         Assessment decision =triage(p);
+         int riskScore=(mode == Mode.RULES) ? eval.getRiskScore() : riskFromP(p);
+         double amt = transfer.getAmount() == null ? 0.0 : transfer.getAmount().doubleValue();
+         if (amt >= 10000){
+            decision =Assessment.BLOCK;
+            riskScore= Math.max(riskScore,100);
+         }else if ( amt >= 5000){
+            decision = Assessment.REVIEW;
+            riskScore = Math.max(riskScore,50);
+         }
+         TransactionRecord record = new TransactionRecord();
+         record.setRiskScore(riskScore);
+         record.setApproval(decision);
+         record.setProcessedAt(LocalDateTime.now());
+
+         List<ActivationRules> rules = new ArrayList<>();
+         for(RuleMatch m : eval.getRuleMatches() ){
+            ActivationRules r = new ActivationRules();
+            r.setRuleCode(m.getRuleCode());
+            r.setDescription(m.getDescription());
+            r.setPoints(m.getPoints());
+            r.setTransactionRecord(record);
+            rules.add(r);
+         }
+         record.setRules(rules);
+         // here connect the objects
+         record.setTransfer(transfer);
+         transfer.setResult(record);
+         return transferRepo.save(transfer);
+
+
+    }
+    public TransferResponse submitTransfer(TransferRequest request){
+        Transfer transfer = transferMapper.fromRequest(request);
+        Transfer saved =processTransfer(transfer);
+        return transferMapper.toResponse(saved);
+    }
+    public TransferResponse getTransfer(Long id){
+        Transfer t = transferRepo.findById(id)
+        .orElseThrow(()-> new NotFoundException("transfer was not found"+id));
+        return transferMapper.toResponse(t);
+    }
+    public TransferStatusResponse getTransferStatus(Long id){
+        Transfer t = transferRepo.findById(id)
+        .orElseThrow(()-> new NotFoundException("transfer was not found"+id));
+        return transferMapper.toStatusResponse(t);
+    }
+    public List<TransferResponse> search(
+        Assessment approval,
+        Integer riskMinimum,
+        Integer riskMaximum,
+        LocalDateTime fromDate,
+        LocalDateTime toDate,
+        String cardToken,
+        String vendorId,
+        int page,
+        int size
+    ){
+        List<Transfer> items =transferRepo.search(
+            approval,riskMinimum,riskMaximum, fromDate, toDate,cardToken,vendorId,page,size
+        );
+        return items.stream()
+        .map(transferMapper::toResponse)
+        .collect(Collectors.toList());
+    }
+    private enum Mode{RULES,ML,HYBRID;
+    static Mode fromProp(){
+        String raw = System.getProperty("scoring.mode","RULES");
+        try{return Mode.valueOf(raw.trim().toUpperCase());}catch(Exception e){return RULES; }
+
+    }}
+    private static double propDouble(String key, String def){
+        return Double.parseDouble(System.getProperty(key,def));
+    }
+    private static int propInt(String key, String def){
+        return Integer.parseInt(System.getProperty(key,def));
+    }
+    private static double clamp01(double p){
+        if (p<0.0) return 0.0;
+        if (p>1.0)return 1.0;
+        return p;
+    }
+    private static double pRules(int riskScore){
+        int max =propInt("scoring.rules.maxScore","100");
+        if ( max <= 0) return 0.0;
+        return clamp01(riskScore/ (double)max);
+    }
+    private static int riskFromP(double p){
+       return (int)Math.round(clamp01(p) *100.0);
+    }
+    private static Assessment triage(double p){
+        double tReview= propDouble("scoring.threshold.review", "0.20");
+        double tBlock = propDouble("scoring.threshold.block","0.80");
+        double x=clamp01(p);
+        if ( x>= tBlock)return Assessment.BLOCK;
+        if ( x >=tReview) return Assessment.REVIEW;
+        return Assessment.APPROVE;
+    }
+
+
+
+}

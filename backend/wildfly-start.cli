@@ -1,0 +1,17 @@
+
+data-source add \
+--name=RiskDetectionCreditCard \
+--jndi-name=java:/jdbc/RiskDetection \
+--driver-name=oracle \
+--connection-url=jdbc:oracle:thin:@//localhost:1521/XEPDB1 \
+--user-name=admin \
+--password=unilu \
+--min-pool-size=5 \
+--max-pool-size=20 \
+--validate-on-match=true \
+--background-validation=false \
+--valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.oracle.OracleValidConnectionChecker \
+--exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.oracle.OracleExceptionSorter \
+--stale-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.oracle.OracleStaleConnectionChecker \ 
+data-source test-connection-in-pool --name=RiskDetectionCreditCard
+/subsystem=datasources/data-source=RiskDetectionCreditCard:read-resource(recursive=true)
