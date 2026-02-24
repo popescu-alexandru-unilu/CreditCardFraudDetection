@@ -103,3 +103,17 @@ This document lists the currently implemented fraud rules used by the backend ru
 - Day 3 UI screenshot showing `Latest Assessment -> Activation Rules`
 - `backend/src/main/java/com/project/antifraud/service/RuleEngine.java`
 - `backend/src/main/java/com/project/antifraud/service/FraudDetectionService.java`
+
+## Top Gaps (Ranked after Day 4)
+
+1. Duplicate externalRef behavior lacks automated test coverage (`backend/test`)
+2. Rule engine trigger coverage is still limited (only service-level evidence and manual verification) (`backend/test`)
+3. API error contract coverage is still partial beyond current 400/404/409 cases (`api/test`)
+4. RTM evidence artifact files referenced in CSV are not yet materialized under `docs/evidence` (`docs/evidence`)
+5. Ownership/refactor log not started (`docs/ownership`)
+6. IEEE-CIS evaluation pipeline not started (`evaluation`)
+7. Reproducibility configs/scripts not started (`evaluation/config`, `evaluation/scripts`)
+8. Appendix/API docs assembly not started (`docs/appendix`)
+9. Frontend smoke evidence remains manual-only (`frontend/test`)
+10. Schema/index patch artifact for minimal hot-path indexes not created yet (`databaseOracle`)
+
