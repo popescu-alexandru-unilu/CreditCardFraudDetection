@@ -47,3 +47,8 @@ Datasource runtime summary (enabled, jndi-name, connection-url, user-name, passw
 Backend deployment success (WFLYSRV0010)
 Web context /backend
 REST app deployment line (optional but good evidence)
+
+Deploy marker is correct: backend.war.deployed
+Backend API is reachable on the real path: http://localhost:8080/backend/api/transfer?page=0&size=20
+Real HTTP smoke result is 200 OK
+Response body contains actual transfer records (not a placeholder/error), so JAX-RS + DB + serialization are functioning at baseline
