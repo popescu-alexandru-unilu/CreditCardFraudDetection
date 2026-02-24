@@ -138,3 +138,25 @@ You typed the placeholder literally (<PID>). In PowerShell, use the actual numbe
 
 Get-Process -Id 52612
 That would be useful evidence but is optional now because you already proved the port conflict.
+What you captured shows:
+
+frontend is running
+requests to /backend/api/transfer?page=0&size=20 are being attempted
+backend is unreachable (ECONNREFUSED)
+repeated errors are expected while auto-search/retries/manual clicks happen
+D01-FE-01 can pass once you document it and add the blocker list.
+
+What to add to Day1.md (frontend section)
+
+Vite started successfully at http://localhost:5173/
+UI renders
+Initial search request is triggered on load
+Search/submit requests fail with AggregateError [ECONNREFUSED]
+Root cause links to Day 1 backend blocker (WildFly port conflict / backend unavailable)
+Top 5 blockers 
+
+WildFly port conflicts on 8080/8443/9990 prevent backend boot (env, critical, Day 2)
+Frontend API calls fail with ECONNREFUSED because backend is unavailable (frontend/api, critical, Day 2/3)
+Backend API smoke cannot be completed until port conflict is resolved (deploy/env, high, Day 2)
+Backend tests fail due Mockito/ByteBuddy mock-maker issue (test/tooling, high, Day 3/4)
+Frontend API base path/context must be re-verified after backend is reachable (frontend/api, medium, Day 5)
