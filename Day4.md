@@ -29,3 +29,5 @@ Refactor fraud decision logic so it is explainable, testable, and clearly yours.
 2. Tests added and passing/failing
 3. Behavior changes (if any)
 4. Open questions before Day 05
+D04-TEST-01 → root cause isolated
+D04-SVC-01 → resolved (by correcting the test setup; no service change needed)
