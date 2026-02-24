@@ -36,3 +36,16 @@ Submit flow works end-to-end
 Search flow works and shows created transaction
 /backend/api integration confirmed
 Rule explanations currently not visible in UI response/list (Activation Rules empty)
+dependency tree finding (version mismatch)
+surefire plugin typo found
+pom.xml fix applied
+mvn test result after fix
+whether failure moved from tooling -> logic
+The Mockito/ByteBuddy tooling error is gone
+The old failure (MockMaker / NoSuchFieldError: JAVA_V21) is resolved
+mvn test now runs real tests and reaches a logic assertion failure:
+expected: <APPROVE> but was: <BLOCK>
+Root cause: Byte Buddy version mismatch + surefire plugin artifact typo
+Fix applied in pom.xml
+mvn test now runs tests
+Remaining failure is logic-level (FraudDetectionServiceTest.mlModelUsesModelProbability assertion mismatch)

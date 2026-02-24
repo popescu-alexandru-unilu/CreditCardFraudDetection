@@ -77,6 +77,20 @@
         <artifactId>smile-core</artifactId>
         <version>3.0.2</version>
         </dependency>
+        <dependency>
+  <groupId>net.bytebuddy</groupId>
+  <artifactId>byte-buddy</artifactId>
+  <version>1.15.11</version>
+  <scope>test</scope>
+</dependency>
+
+<dependency>
+  <groupId>net.bytebuddy</groupId>
+  <artifactId>byte-buddy-agent</artifactId>
+  <version>1.15.11</version>
+  <scope>test</scope>
+</dependency>
+
            
         <dependency>
         <groupId> org.mockito</groupId>
@@ -99,7 +113,7 @@
                  </plugin>
                  <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefireplugin</artifactId>
+                <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
                 </plugin>
                 <plugin>
