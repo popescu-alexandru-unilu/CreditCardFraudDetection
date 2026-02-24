@@ -102,3 +102,17 @@ Created record id: 6196153
 Status codes for POST/detail/status/list
 Example activationRules snippet:
 NIGHT_ACTIVITY (10)
+
+## Top Gaps (Ranked after Day 3)
+
+1. FraudDetectionService unit test logic failure remains (`APPROVE` vs `BLOCK`) (`backend/test`)
+2. Rule engine / decision policy unit coverage is still limited (`backend/test`)
+3. API error contract coverage is partial (400/404/409 evidenced, more invalid payload cases pending) (`api/test`)
+4. Duplicate externalRef behavior lacks automated test coverage (`backend/test`)
+5. RTM evidence files referenced in CSV are not yet materialized as repo files (`docs/evidence`)
+6. Frontend smoke evidence is manual only (no repeatable test script) (`frontend/test`)
+7. Code quality/ownership refactor notes not started (`docs/ownership`)
+8. IEEE-CIS evaluation pipeline not started (`evaluation`)
+9. Reproducibility config/scripts not started (`evaluation/config`, `evaluation/scripts`)
+10. Appendix/API docs assembly not started (`docs/appendix`)
+
