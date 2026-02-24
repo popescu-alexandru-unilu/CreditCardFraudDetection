@@ -8,7 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 import com.project.antifraud.service.FraudDetectionService;
 import com.project.antifraud.service.RuleEngine;
@@ -37,48 +37,54 @@ FraudDetectionService svc;
 @Test
 void blockWhenAmountOver10k(){
     Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("12000"));
+    t.setAmount(new BigDecimal("12000"));// The trigger for the blcok;
     t.setTransferTime(LocalDateTime.now());
-    t.setCardToken("tok");
+    
 
-    when(transferRepo.countRecentCardToken(any(), any(), any())).thenReturn(0L);
-    when(cardDetailsRepo.isBlackListed(any())).thenReturn(false);
-    when(cardDetailsRepo.isWhiteListed(any())).thenReturn(false);
+   //ell the mock to return an "Approve" result so we can prove;hat the 12,000 amount overrides it to a "Block"
     FraudEvaluation fe =new FraudEvaluation();
-    fe.setRiskScore(10);
+  
     fe.setAssessment(Assessment.APPROVE);
-    when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean()))
-        .thenReturn(fe);
-    when(transferRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
+      fe.setRiskScore(10);
+     
+    when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean())).thenReturn(fe);
+     when(transferRepo.save(any())).thenAnswer(i -> i.getArgument(0));
     Transfer saved = svc.processTransfer(t);
     assertEquals(Assessment.BLOCK, saved.getResult().getApproval());
 }
 @Test
 void mlModelUsesModelProbability(){
     System.setProperty("scoring.mode","ML");
-    System.setProperty("scoring.threshold.block","0.8");
-    System.setProperty("scoring.threshold.review","0.5");
+    try{
 
     Transfer t = new Transfer();
     t.setAmount(new BigDecimal("100"));
     t.setTransferTime(LocalDateTime.now());
-    t.setCardToken("tok");
-
-    when(transferRepo.countRecentCardToken(any(), any(), any())).thenReturn(0L);
-    when(cardDetailsRepo.isBlackListed(any())).thenReturn(false);
-    when(cardDetailsRepo.isWhiteListed(any())).thenReturn(false);
+    t.setCardToken("safe-tok");
+// We simulate the ML model saying "This is only 10% risky"
+    when(modelScorer.predictProba(any())).thenReturn(0.1);
+    
    FraudEvaluation fe =new FraudEvaluation();
-    fe.setRiskScore(10);
+    fe.setRiskScore(0);
     fe.setAssessment(Assessment.APPROVE);
     when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean()))
         .thenReturn(fe);
-    when(featureBuilder.build(any())).thenReturn(new FeatureVector(0,0,0,0,0,0,0,0,0,0,0));
-    when(modelScorer.predictProba(any())).thenReturn(0.9);
+   
+    
     when(transferRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    FeatureVector fv = mock(FeatureVector.class);
+when(featureBuilder.build(any())).thenReturn(fv);
+when(modelScorer.predictProba(fv)).thenReturn(0.1);
 
     Transfer saved = svc.processTransfer(t);
     assertEquals(Assessment.APPROVE, saved.getResult().getApproval());
+    verify(featureBuilder).build(any());
+
+    verify(modelScorer).predictProba(fv);}finally{
+
+   
+    System.clearProperty("scoring.mode"); }
 
 }
+
 }
