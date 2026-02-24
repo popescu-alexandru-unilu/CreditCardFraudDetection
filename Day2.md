@@ -52,3 +52,9 @@ Deploy marker is correct: backend.war.deployed
 Backend API is reachable on the real path: http://localhost:8080/backend/api/transfer?page=0&size=20
 Real HTTP smoke result is 200 OK
 Response body contains actual transfer records (not a placeholder/error), so JAX-RS + DB + serialization are functioning at baseline
+RTM file now exists at repo root path: rtm.csv
+Header is correct
+present = implemented and already evidenced
+unverified = appears implemented but evidence not yet collected
+broken = implemented but failing or inconsistent
+missing = not implemented yet
