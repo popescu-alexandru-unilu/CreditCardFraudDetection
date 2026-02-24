@@ -28,3 +28,8 @@ Create the control system for the thesis: requirements-to-code-to-evidence trace
 2. Core claims mapped
 3. Top 10 gaps
 4. Day 03 recommended targets
+
+# My work :
+8080, 8443, and 9990 are all owned by the same PID: 52612
+PID 52612 is a java process
+This confirms the blocker is a Java server already running (very likely an old WildFly instance)
