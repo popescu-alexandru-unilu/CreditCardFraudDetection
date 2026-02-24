@@ -7,6 +7,11 @@ public class ActivationRulesDto{
     public ActivationRulesDto(){
 
     }
+      public ActivationRulesDto(String ruleCode,String description,int points){
+        this.ruleCode =ruleCode;
+        this.description=description;
+        this.points=points;
+    }
 
     public String getRuleCode(){
         return ruleCode;

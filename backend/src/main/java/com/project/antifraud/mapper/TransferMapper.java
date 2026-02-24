@@ -1,8 +1,10 @@
 package com.project.antifraud.mapper;
 import java.time.LocalDateTime;
 import java.util.Collections;
-
+import com.project.antifraud.entity.ActivationRules;
 import javax.enterprise.context.ApplicationScoped;
+import java.util.ArrayList;
+import com.project.antifraud.dto.ActivationRulesDto;
 
 import com.project.antifraud.dto.TransferRequest;
 import com.project.antifraud.dto.TransferResponse;
@@ -41,15 +43,33 @@ public class TransferMapper{
         r.setCreatedAt(t.getCreatedAt());
         TransactionRecord result = t.getResult();
         if (result == null){
-            r.setRules(Collections.emptyList());
+            r.setActivationRules(Collections.emptyList());
             return r;
         }
+       
         r.setRiskScore(result.getRiskScore());
         r.setApproval(result.getApproval());
         r.setProcessedAt(result.getProcessedAt());
-    
-        r.setRules(Collections.emptyList());
+
+        if (result.getRules() == null || result.getRules().isEmpty()){
+                r.setActivationRules(Collections.emptyList());
         return r;
+            }
+
+        ArrayList<ActivationRulesDto> mappedRules = new ArrayList<>();
+        for(ActivationRules rule : result.getRules()){
+            ActivationRulesDto dto = new ActivationRulesDto(
+                rule.getRuleCode(),
+                rule.getDescription(),
+                rule.getPoints()
+            );
+            mappedRules.add(dto);
+        }
+          r.setActivationRules(mappedRules);
+          return r;
+       
+            
+        
         }
         public TransferStatusResponse toStatusResponse(Transfer t){
             TransferStatusResponse s = new TransferStatusResponse();

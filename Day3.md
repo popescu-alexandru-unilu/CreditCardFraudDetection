@@ -73,3 +73,6 @@ This closes the 500/HTML vs JSON 404 API contract bug.
 before: 500 / later 404 text/html
 final: 404 JSON ApiError
 note the fix touched FraudDetectionService.java and GlobalExceptionMapper.java
+Before: activationRules missing from list payload
+After: activationRules present with DTO objects / empty arrays
+Note: transient 404/500 during redeploy due context replacement (UT015023), resolved after .deployed

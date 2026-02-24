@@ -4,9 +4,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.json.bind.annotation.JsonbTransient;
 
-import com.project.antifraud.entity.ActivationRules;
+
+
 import com.project.antifraud.entity.Assessment;
 
 public class TransferResponse{
@@ -30,8 +30,8 @@ public class TransferResponse{
     private LocalDateTime transferTime;
     private LocalDateTime createdAt;
     private  Integer riskScore;
-    @JsonbTransient
-    private List<ActivationRules>rules= new ArrayList<>();
+    
+    private List<ActivationRulesDto>activationRules= new ArrayList<>();
 
     public String getExternalRef(){
         return externalRef;
@@ -65,9 +65,9 @@ public class TransferResponse{
     public void setApproval(Assessment approval){this.approval=approval;}
     public LocalDateTime getProcessedAt(){return processedAt;}
     public void setProcessedAt(LocalDateTime processedAt){this.processedAt=processedAt;}
-     @JsonbTransient
-    public List<ActivationRules> getRules(){return rules;}
-    public void setRules(List<ActivationRules> rules){this.rules=rules;}
+   
+    public List<ActivationRulesDto> getActivationRules(){return activationRules;}
+    public void setActivationRules(List<ActivationRulesDto> activationRules){this.activationRules=activationRules;}
 
 
 
