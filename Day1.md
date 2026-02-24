@@ -54,3 +54,32 @@ Establish the real current state on the target stack before changing code.
     Apache Maven 3.9.10 (5f519b97e944483d878815739f519b2eade0a91d)
     Maven home: C:\Program Files\apache-maven-3.9.10
     Target stack = JDK 17 + WildFly 23.0.2.Final + Java EE 8 (javax.*) + Oracle
+
+wildfly-start.cli:5:--driver-name=oracle \
+wildfly-start.cli:6:--connection-url=jdbc:oracle:thin:@//localhost:1521/XEPDB1 \
+wildfly-start.cli:7:--user-name=admin \    
+Datasource JNDI confirmed in config: java:/jdbc/RiskDetection    
+DB user/schema used for verification: ADMIN    
+Table existence check: 5/5 present
+Sequence existence check: 4/4 present
+Schema script status:Ran cleanly
+    USER
+--------------------------------------------------------------------------------------------------------------------------------
+ADMIN
+
+
+TABLE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+ACTIVATION_RULES
+CARD_COLLECTION
+TRANSACTION_RECORDS
+TRANSFERS
+TRANSFER_LABELS
+
+
+SEQUENCE_NAME
+--------------------------------------------------------------------------------------------------------------------------------
+SEQ_ACTIVATION_RULES
+SEQ_CARD_COLLECTION
+SEQ_TRANSACTION_RECORDS
+TRANSACTIONS
