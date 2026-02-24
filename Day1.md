@@ -92,3 +92,19 @@ Artifact exists: backend.war
 [INFO] Finished at: 2026-02-24T10:56:45+02:00
 ----                 -------------         ------ ----
 -a----         2/24/2026  10:56 AM        8641908 backend.war
+
+mvn test executed in backend module on JDK 17
+Result: BUILD FAILURE
+Test summary: Tests run: 2, Failures: 0, Errors: 2, Skipped: 0
+Failing test class: FraudDetectionServiceTest
+Failure classification (important)
+Classify this as:
+
+environment/tooling (test dependency/runtime conflict)
+Not application logic.
+Why:
+
+Failure happens before test logic executes (MockitoExtension.beforeEach)
+Root issue is mock initialization (MockMaker) / Byte Buddy compatibility:
+Could not initialize inline Byte Buddy mock maker
+NoSuchFieldError: JAVA_V21
