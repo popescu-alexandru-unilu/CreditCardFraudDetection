@@ -83,3 +83,12 @@ SEQ_ACTIVATION_RULES
 SEQ_CARD_COLLECTION
 SEQ_TRANSACTION_RECORDS
 TRANSACTIONS
+
+Command used: mvn -DskipTests package
+Result: BUILD SUCCESS
+Build time (optional but useful): 5.309 s
+Artifact exists: backend.war
+[INFO] Total time:  5.309 s
+[INFO] Finished at: 2026-02-24T10:56:45+02:00
+----                 -------------         ------ ----
+-a----         2/24/2026  10:56 AM        8641908 backend.war
