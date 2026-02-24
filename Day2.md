@@ -33,3 +33,13 @@ Create the control system for the thesis: requirements-to-code-to-evidence trace
 8080, 8443, and 9990 are all owned by the same PID: 52612
 PID 52612 is a java process
 This confirms the blocker is a Java server already running (very likely an old WildFly instance)
+PID 52612 confirmed as standalone.bat Java process
+Stopped PID 52612 to free WildFly port
+You stopped PID 52612 (the stale standalone.bat Java process).
+8080, 8443, and 9990 are now free (no netstat output).
+WildFly can now be started normally without port conflict.
+About the port-offset failure
+Not a blocker anymore.
+You do not need port offset since the ports are free.
+ ever need it later in PowerShell, use stop-parsing:& "$env:JBOSS_HOME\bin\standalone.bat" --% -Djboss.socket.binding.port-offset=100
+
