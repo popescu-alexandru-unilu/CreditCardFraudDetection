@@ -86,3 +86,19 @@ first POST 201
 second POST 409
 409 JSON body
 file changed: FraudDetectionService.java (and TransferRepo.java if you changed it)
+Request payload used (D03-EVID-001)
+POST status + response snippet
+GET /transfer/{id} status + response snippet
+GET /transfer/{id}/status status + response snippet
+GET /transfer?... status + response snippet
+Note whether activationRules was populated or empty
+POST /backend/api/transfer -> 201
+GET /backend/api/transfer/{id} -> 200
+GET /backend/api/transfer/{id}/status -> 200
+GET /backend/api/transfer?cardToken=card_evid_001&page=0&size=20 -> 200
+activationRules is present and populated (NIGHT_ACTIVITY, 10) in POST/detail/list responses
+Test payload id/reference: D03-EVID-001
+Created record id: 6196153
+Status codes for POST/detail/status/list
+Example activationRules snippet:
+NIGHT_ACTIVITY (10)
