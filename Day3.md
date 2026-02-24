@@ -76,3 +76,13 @@ note the fix touched FraudDetectionService.java and GlobalExceptionMapper.java
 Before: activationRules missing from list payload
 After: activationRules present with DTO objects / empty arrays
 Note: transient 404/500 during redeploy due context replacement (UT015023), resolved after .deployed
+API now returns activationRules
+UI shows triggered rules (example: NIGHT_ACTIVITY (10))
+First POST status/result summary.
+Second POST 409 response body.
+Files changed (FraudDetectionService.java, maybe TransferRepo.java).
+Optional DB count result.
+first POST 201
+second POST 409
+409 JSON body
+file changed: FraudDetectionService.java (and TransferRepo.java if you changed it)

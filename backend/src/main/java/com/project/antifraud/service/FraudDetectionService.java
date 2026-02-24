@@ -3,6 +3,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.project.antifraud.exception.ConflictException;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -36,12 +37,19 @@ public  class FraudDetectionService{
     private  RuleEngine ruleEngine;
     //we check for existing transfers
     public Transfer processTransfer(Transfer transfer){
+        LocalDateTime from = transfer.getTransferTime().minusMinutes(10);
+        // 1. Ask the database if this reference is already taken
+transferRepo.findByExternalRef(transfer.getExternalRef())
+    // 2. If it is present, throw the specific ConflictException
+    .ifPresent(existing -> {
+        throw new ConflictException("Transfer already exists with reference: " + transfer.getExternalRef());
+    });
         // Optional<Transfer> existing=transferRepo.findByExternalRef(transfer.getExternalRef());
         // if (existing.isPresent()){//we reuse the same externalRef by using isPresent()
         //     throw new RuntimeException("Transfer is already existing with this external reference");
 
         // }
-        LocalDateTime from = transfer.getTransferTime().minusMinutes(10);
+       
         long recentCount = transferRepo.countRecentCardToken(
             transfer.getCardToken(),
             from,
