@@ -49,3 +49,19 @@ Root cause: Byte Buddy version mismatch + surefire plugin artifact typo
 Fix applied in pom.xml
 mvn test now runs tests
 Remaining failure is logic-level (FraudDetectionServiceTest.mlModelUsesModelProbability assertion mismatch)
+Request URL used
+HTTP status (404, 400)
+Error body shape (message, details, timestamp)
+Short note whether GlobalExceptionMapper behavior matches expectations
+nvalid query params return 400 (good)
+Nonexistent ID currently returns 500 instead of expected 404 (bug)
+Error body shape was not captured yet (status only)
+GET /transfer/999999999 expected 404, actual 500 (defect discovered)
+GET /transfer?approval=INVALID... returns 400
+GET /transfer?from=not-a-date... returns 400
+Error body shape (if JSON appears)
+Root cause excerpt from server log for the 500
+400 error contract is working for invalid query enum/date
+Error payload shape is consistent JSON (message, details, timestamp)
+Missing transfer id currently returns 500 instead of 404 (defect)
+Example 500 details include javax.ws.rs.NotFoundException: transfer was not found...
