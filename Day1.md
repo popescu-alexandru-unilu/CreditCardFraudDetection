@@ -108,3 +108,33 @@ Failure happens before test logic executes (MockitoExtension.beforeEach)
 Root issue is mock initialization (MockMaker) / Byte Buddy compatibility:
 Could not initialize inline Byte Buddy mock maker
 NoSuchFieldError: JAVA_V21
+
+WildFly 23 starts (WFLYSRV0049: WildFly Full 23.0.2.Final)
+Oracle datasource is configured and bound:
+WFLYJCA0001: Bound data source [java:/jdbc/RiskDetection]
+Deployment starts:
+WFLYSRV0027: Starting deployment of "backend.war"
+Deployment is rolled back because WildFly cannot bind ports:
+8080 in use
+8443 in use
+9990 in use
+Root blocker is environment port conflict, not app code:
+127.0.0.1 (line 8080)
+...8443
+...9990
+
+Top blocker for deployment baseline: WildFly boot failure due port conflicts (8080/8443/9990 already in use), causing deployment rollback.
+Datasource and deployment initiation were confirmed before rollback.
+Non-root-cause items (note but don’t over-focus)
+server.log rotate failure (file in use) = warning/noise for baseline
+ojdbc11 class-path warning = warning, not the boot blocker
+Copy-Item failed because of wrong relative path, not app failure
+backend.war can be copied to deployments (path issue resolved)
+Ports 8080, 8443, 9990 are all occupied
+All three are held by the same PID: 52612
+This confirms the WildFly boot failure cause is a port conflict with another process (very likely another WildFly/Java server)
+About the Get-Process error
+You typed the placeholder literally (<PID>). In PowerShell, use the actual number:
+
+Get-Process -Id 52612
+That would be useful evidence but is optional now because you already proved the port conflict.
