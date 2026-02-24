@@ -58,3 +58,16 @@ present = implemented and already evidenced
 unverified = appears implemented but evidence not yet collected
 broken = implemented but failing or inconsistent
 missing = not implemented yet
+
+## Top 10 Gaps (Ranked after Day 2)
+
+1. Backend tests blocked by Mockito/ByteBuddy mock-maker issue (`test/tooling`)
+2. API error contract (`400/404/409`) not verified yet (`api`)
+3. Rule explanations in API response not explicitly verified (`api/dto`)
+4. Duplicate `externalRef` conflict handling not verified (`backend`)
+5. Frontend re-smoke against now-running backend not done (`frontend/api`)
+6. Frontend API base path/context confirmation not documented after backend recovery (`frontend`)
+7. Rule-engine unit test coverage inadequate/unverified (`backend/test`)
+8. RTM evidence artifact folders/files not created yet (`docs/evidence`)
+9. IEEE-CIS evaluation pipeline not started (`evaluation`)
+10. Reproducibility pack/experiment configs not started (`evaluation/docs`)
