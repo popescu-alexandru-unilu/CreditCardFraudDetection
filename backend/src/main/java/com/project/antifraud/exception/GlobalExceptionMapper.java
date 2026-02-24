@@ -16,29 +16,31 @@ public class  GlobalExceptionMapper implements ExceptionMapper<Throwable>{
     @Override
     public Response toResponse(Throwable e){
         //bean validation errors from  annotations
-        if (e instanceof ConstraintViolationException) {
-            return badRequest("Validation failed", violationDetails((ConstraintViolationException)e));  }
+        Throwable resolved = (e.getCause() != null) ? e.getCause() : e;
+        if (resolved instanceof ConstraintViolationException) {
+            return badRequest("Validation failed", violationDetails((ConstraintViolationException)resolved));  }
 
 //app excetpions
-        if (e instanceof ResourceNotFoundException){
-            return error(Response.Status.NOT_FOUND,"Not found",e.getMessage());
+        if (resolved instanceof ResourceNotFoundException){
+            return error(Response.Status.NOT_FOUND,"Not found",resolved.getMessage());
         }
-        if (e instanceof ConflictException){
-            return error(Response.Status.CONFLICT,"Conflict",e.getMessage());
+        if (resolved instanceof ConflictException){
+            return error(Response.Status.CONFLICT,"Conflict",resolved.getMessage());
         }
-        if (e instanceof BadRequestException){
-            return badRequest("Bad request",e.getMessage());
+        if (resolved instanceof BadRequestException){
+            return badRequest("Bad request",resolved.getMessage());
         }
+        if ( resolved instanceof  javax.ws.rs.NotFoundException)return error(Response.Status.NOT_FOUND, "Not found", safeMessage(resolved));
  // jax-rs exceptioon that has already a status
-        if (e instanceof WebApplicationException ){
-            WebApplicationException web=(WebApplicationException)e;
+        if (resolved instanceof WebApplicationException ){
+            WebApplicationException web=(WebApplicationException)resolved;
             int status = web.getResponse().getStatus();
             return error(Response.Status.fromStatusCode(status),"Request failed", safeMessage(web));
 
         }    
         return error(Response.Status.INTERNAL_SERVER_ERROR,
         "Unexpected server erorr",
-        safeMessage(e));   
+        safeMessage(resolved));   
         
 }
 private Response badRequest(String title, String details){
@@ -55,10 +57,19 @@ private String violationDetails(ConstraintViolationException e){
     .collect(Collectors.joining(";"));
 }
 private String formatViolation(ConstraintViolation<?> v){
-    return v.getPropertyPath()+" "+v.getMessage();
+    return v.getPropertyPath() + " " + v.getMessage();
 }
 private String safeMessage(Throwable e){
-    return (e.getMessage() == null || e.getMessage().isBlank())?"Request failed":e.getMessage();
+    return (e.getMessage() == null || e.getMessage().isBlank())?"Request failed": e.getMessage();
+}
+private Throwable rootCause( Throwable e){
+    Throwable curr = e;
+    int g = 0;
+    while (curr!=null && curr.getCause()!= null && curr.getCause()!= curr && g < 20){
+        curr = curr.getCause();
+        g++;
+    }
+    return curr == null ? e : curr;
 }
 }
 

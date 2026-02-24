@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
-import javax.ws.rs.NotFoundException;
+import com.project.antifraud.exception.ResourceNotFoundException;
 import com.project.antifraud.features.FeatureBuilder;
 import com.project.antifraud.ml.ModelScorer;
 import com.project.antifraud.dto.TransferRequest;
@@ -105,12 +105,12 @@ public  class FraudDetectionService{
     }
     public TransferResponse getTransfer(Long id){
         Transfer t = transferRepo.findById(id)
-        .orElseThrow(()-> new NotFoundException("transfer was not found"+id));
+        .orElseThrow(()-> new ResourceNotFoundException("transfer was not found"+id));
         return transferMapper.toResponse(t);
     }
     public TransferStatusResponse getTransferStatus(Long id){
         Transfer t = transferRepo.findById(id)
-        .orElseThrow(()-> new NotFoundException("transfer was not found"+id));
+        .orElseThrow(()-> new ResourceNotFoundException("transfer was not found"+id));
         return transferMapper.toStatusResponse(t);
     }
     public List<TransferResponse> search(

@@ -65,3 +65,11 @@ Root cause excerpt from server log for the 500
 Error payload shape is consistent JSON (message, details, timestamp)
 Missing transfer id currently returns 500 instead of 404 (defect)
 Example 500 details include javax.ws.rs.NotFoundException: transfer was not found...
+fix(api): map missing transfer requests to 404 instead of 500 (D03-API-01B)
+mvn -DskipTests package succeeded
+Missing ID returns 404 Not Found with Content-Type: application/json
+Invalid approval still returns 400 Bad Request with Content-Type: application/json
+This closes the 500/HTML vs JSON 404 API contract bug.
+before: 500 / later 404 text/html
+final: 404 JSON ApiError
+note the fix touched FraudDetectionService.java and GlobalExceptionMapper.java
