@@ -30,3 +30,9 @@ Make API responses safe, consistent, and thesis-aligned (rule explanations inclu
 2. API response examples
 3. Test results
 4. Remaining API issues
+
+Vite app loads successfully
+Submit flow works end-to-end
+Search flow works and shows created transaction
+/backend/api integration confirmed
+Rule explanations currently not visible in UI response/list (Activation Rules empty)
