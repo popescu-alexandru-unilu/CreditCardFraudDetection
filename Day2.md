@@ -42,4 +42,8 @@ About the port-offset failure
 Not a blocker anymore.
 You do not need port offset since the ports are free.
  ever need it later in PowerShell, use stop-parsing:& "$env:JBOSS_HOME\bin\standalone.bat" --% -Djboss.socket.binding.port-offset=100
-
+WildFly clean boot success line (WFLYSRV0025)
+Datasource runtime summary (enabled, jndi-name, connection-url, user-name, password redacted)
+Backend deployment success (WFLYSRV0010)
+Web context /backend
+REST app deployment line (optional but good evidence)
