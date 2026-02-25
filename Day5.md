@@ -130,4 +130,13 @@ Add a short section:
 - Observed local example:
   - ports `8080`, `8443`, `9990` were listening on PID `45896` (`java.exe`, WildFly)
   - backend package build succeeded on local setup
+  ## D05-DB-01 Minimal Indexing Decision
+
+- Created `docs/db/indexing-decision.md`
+- Locked DB tuning scope to minimal targeted indexing only (no broad indexing campaign)
+- Approved hot-path indexes:
+  - `TRANSFERS (CARD_TOKEN, TRANSFER_TIME)`
+  - `CARD_COLLECTION (CARD_TOKEN, COLLECTION_TYPE, ACTIVE)`
+- Broader indexing deferred until measured need
+
 
