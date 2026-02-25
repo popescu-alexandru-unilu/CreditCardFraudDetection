@@ -106,3 +106,39 @@ README.md
 
 
 
+
+## D06-EVAL-05 Join/Split Integrity Checks Spec
+
+- Created `evaluation/reports/join_split_integrity_checks.md`
+- Defined required validation checks for future IEEE-CIS merge/split execution:
+  - left join row preservation
+  - split schema validation
+  - time ordering (`TransactionDT`)
+  - no overlap across splits
+  - approximate `70/15/15` ratio checks
+  - fraud prevalence by split
+  - split reuse across Track A / Track B
+- Dataset not available locally yet, so checks are specified but not executed
+
+@'
+
+## D06-EVAL-05 Join/Split Integrity Checks Spec
+
+- Created `evaluation/reports/join_split_integrity_checks.md`
+- Defined required validation checks for future IEEE-CIS merge/split execution:
+  - left join row preservation
+  - split schema validation
+  - time ordering (`TransactionDT`)
+  - no overlap across splits
+  - approximate `70/15/15` ratio checks
+  - fraud prevalence by split
+  - split reuse across Track A / Track B
+- Dataset not available locally yet, so checks are specified but not executed
+'@ | Add-Content .\Day6.md
+
+
+## D06-EVAL-05 Join/Split Integrity Checks Spec
+
+- Created `evaluation/reports/join_split_integrity_checks.md`
+- Defined required validation checks for future IEEE-CIS merge/split execution
+- Dataset not available locally yet, so checks are specified but not executed
