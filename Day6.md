@@ -47,3 +47,11 @@ Build the reproducible dataset foundation for all comparisons.
   - `evaluation/reports/`
 - No dataset processing or model training performed in this issue
 
+## D06-EVAL-02 IEEE-CIS Dataset Manifest (Deferred - Dataset Not Present Locally)
+
+- Created placeholder manifest: `evaluation/artifacts/manifests/dataset_manifest.json`
+- Kaggle dataset files were not present locally at the attempted paths:
+  - `train_transaction.csv`
+  - `train_identity.csv`
+- Added manifest schema with `pending_local_dataset` status and next steps
+- Deferred hash/size/row-count recording until dataset is available locally
