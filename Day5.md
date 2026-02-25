@@ -32,3 +32,29 @@ Complete the end-to-end demo path and apply minimal Oracle tuning only where jus
 3. Oracle index patch summary
 4. Latency observations
 5. Remaining demo blockers
+
+# my work:
+
+## D05-EVID-01 API Evidence Files
+
+- `POST /backend/api/transfer` -> `201`, saved to `docs/evidence/api/post-transfer.json`
+- `GET /backend/api/transfer/{id}` -> `200`, saved to `docs/evidence/api/get-transfer-detail.json`
+- `GET /backend/api/transfer/{id}/status` -> `200`, saved to `docs/evidence/api/get-transfer-status.json`
+- `GET /backend/api/transfer?cardToken=card_day5_001&page=0&size=20` -> `200`, saved to `docs/evidence/api/get-transfer-list.json`
+- `GET /backend/api/transfer?approval=INVALID&page=0&size=20` -> `400`, saved to `docs/evidence/api/error-400-invalid-approval.json`
+- `GET /backend/api/transfer/999999999` -> `404`, saved to `docs/evidence/api/error-404-missing-transfer.json`
+- Duplicate `POST /backend/api/transfer` (`externalRef=D05-EVID-001`) -> `409`, saved to `docs/evidence/api/error-409-duplicate-externalref.json`
+## D05-FE-01 Frontend Demo Screenshots
+
+- `docs/evidence/ui/submit-form-filled.png`  
+  Shows the manual test form with representative input values before assessment.
+
+- `docs/evidence/ui/latest-assessment-rule-visible.png`  
+  Shows `Latest Assessment` with approval, risk score, and visible `Activation Rules` (e.g., `NIGHT_ACTIVITY`).
+
+- `docs/evidence/ui/search-results-list.png`  
+  Shows the transfer list/search results after submission, confirming UI rendering of backend data.
+
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
