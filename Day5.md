@@ -138,5 +138,18 @@ Add a short section:
   - `TRANSFERS (CARD_TOKEN, TRANSFER_TIME)`
   - `CARD_COLLECTION (CARD_TOKEN, COLLECTION_TYPE, ACTIVE)`
 - Broader indexing deferred until measured need
+## Top Gaps (Ranked after Day 5)
+
+1. IEEE-CIS evaluation pipeline not started (`evaluation`)
+2. Reproducibility configs/scripts not started (`evaluation/config`, `evaluation/scripts`)
+3. Experiment tracking/report outputs not started (`evaluation/reports`, `evaluation/artifacts`)
+4. RTM evidence artifact paths exist, but some referenced files are still docs-only (no generated evaluation outputs yet)
+5. Appendix/API docs draft exists but not final appendix assembly (`docs/traceability/api_docs.md`)
+6. Rule engine trigger automated tests remain limited (`backend/test`)
+7. Duplicate externalRef automated test coverage is still deferred (`backend/test`)
+8. Frontend smoke evidence is manual only (`docs/evidence/ui`, no automated UI checks)
+9. Minimal index decision is documented, but SQL patch file is not created yet (`databaseOracle`)
+10. Ownership/refactor log / AI-use log not started (`docs/ownership`, `docs/appendix`)
+
 
 
