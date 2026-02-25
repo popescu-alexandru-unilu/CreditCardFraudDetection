@@ -1,0 +1,18 @@
+@'
+cost_matrix:
+  legit_approve: 0
+  legit_review: 2
+  legit_block: 25
+  fraud_approve: 100
+  fraud_review: 15
+  fraud_block: 0
+
+sensitivity_variants:
+  - name: default
+    legit_approve: 0
+    legit_review: 2
+    legit_block: 25
+    fraud_approve: 100
+    fraud_review: 15
+    fraud_block: 0
+'@ | Set-Content .\evaluation\config\cost_matrix.yaml

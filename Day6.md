@@ -33,3 +33,17 @@ Build the reproducible dataset foundation for all comparisons.
 2. Split sizes and fraud rates
 3. Manifest files created
 4. Leakage controls implemented
+
+## D06-EVAL-01 Evaluation Workspace Skeleton
+
+- Created `evaluation/` workspace structure
+- Added config stubs:
+  - `evaluation/config/experiment.yaml`
+  - `evaluation/config/cost_matrix.yaml`
+- Added placeholder tracked directories for:
+  - `evaluation/scripts/`
+  - `evaluation/artifacts/manifests/`
+  - `evaluation/artifacts/splits/`
+  - `evaluation/reports/`
+- No dataset processing or model training performed in this issue
+

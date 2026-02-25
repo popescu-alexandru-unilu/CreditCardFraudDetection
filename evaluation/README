@@ -1,0 +1,22 @@
+@'
+# Evaluation Workspace (IEEE-CIS)
+
+## Purpose
+Offline evaluation workspace for IEEE-CIS experiments (rules vs ML), separate from the deployed Java EE backend.
+
+## Day 6 Scope
+- Create workspace structure
+- Add config stubs
+- Define split/prep protocol (later Day 6 issues)
+- No model training yet
+
+## Expected Dataset Inputs (not committed)
+- train_transaction.csv
+- train_identity.csv
+
+## Planned Outputs
+- dataset manifest
+- split manifest
+- split assignments
+- experiment metrics/reports
+'@ | Set-Content .\evaluation\README.md
