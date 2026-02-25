@@ -55,3 +55,12 @@ Build the reproducible dataset foundation for all comparisons.
   - `train_identity.csv`
 - Added manifest schema with `pending_local_dataset` status and next steps
 - Deferred hash/size/row-count recording until dataset is available locally
+## D06-EVAL-03 IEEE-CIS Prep Script Stub + Merge/Split Spec
+
+- Created `evaluation/scripts/prepare_ieee_cis.py` stub with planned CLI interface
+- Defined merge/split workflow in `evaluation/README.md`:
+  - left join on `TransactionID`
+  - sort by `TransactionDT`
+  - fixed time-based split `70/15/15`
+- Documented leakage controls (train-only fit for future transforms)
+- No dataset processing executed in this issue
