@@ -93,3 +93,41 @@ Complete the end-to-end demo path and apply minimal Oracle tuning only where jus
   - GET `/transfer` list/search
   - `400`, `404`, `409` error responses
 - All examples reference saved evidence under `docs/evidence/api/`
+
+### 3. Update `Day5.md`
+Add a short section:
+```md
+## D05-OPS-01 Demo Runbook
+
+- Created `docs/runbooks/demo-runbook.md`
+- Captured exact local startup commands for:
+  - environment setup
+  - WildFly start
+  - backend build/deploy
+  - frontend start
+  - API smoke checks
+- Added troubleshooting for:
+  - port conflicts
+  - wrong working directory (`mvn` no POM)
+  - transient redeploy 404/500
+  - PowerShell URL/JSON quoting issues
+  ## D05-OPS-01 Demo Runbook
+
+- Created `docs/traceability/run_book.md`
+- Documented exact local demo commands for:
+  - environment setup (`JAVA_HOME`, `JBOSS_HOME`)
+  - WildFly start
+  - backend build/deploy (`mvn -DskipTests package`, WAR copy)
+  - deploy marker verification (`backend.war.deployed`)
+  - API smoke checks (`200`, `404`, `400`)
+  - frontend startup (`npm run dev`)
+- Added troubleshooting for:
+  - port conflicts on `8080` / `8443` / `9990`
+  - wrong working directory (`mvn` no POM)
+  - transient redeploy errors (`UT015023`, temporary `404/500`)
+  - PowerShell URL/JSON quoting issues
+  - frontend `AggregateError [ECONNREFUSED]`
+- Observed local example:
+  - ports `8080`, `8443`, `9990` were listening on PID `45896` (`java.exe`, WildFly)
+  - backend package build succeeded on local setup
+
