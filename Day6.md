@@ -64,3 +64,45 @@ Build the reproducible dataset foundation for all comparisons.
   - fixed time-based split `70/15/15`
 - Documented leakage controls (train-only fit for future transforms)
 - No dataset processing executed in this issue
+(base) PS D:\CreditCardFraudDetection> Get-ChildItem .\evaluation | Select-Object Name
+
+Name
+----
+artifacts
+config
+reports
+scripts
+README   
+README.md
+@'
+
+## D06-EVAL-03 IEEE-CIS Prep Script Stub + Merge/Split Spec
+
+- Created `evaluation/scripts/prepare_ieee_cis.py` stub with planned CLI interface
+- Defined merge/split workflow in `evaluation/README.md`:
+  - `LEFT JOIN` on `TransactionID`
+  - sort by `TransactionDT`
+  - fixed time-based split `70/15/15`
+- Documented leakage controls (train-only fit for future transforms)
+- No dataset processing executed in this issue
+'@ | Add-Content .\Day6.md
+
+## D06-EVAL-04 Split Artifact Schema (Deferred Generation)
+
+- Created placeholder split manifest: `evaluation/artifacts/manifests/split_manifest_v1.json`
+- Created header-only split assignments schema file: `evaluation/artifacts/splits/split_assignments.csv`
+- Split generation deferred because IEEE-CIS dataset files are not yet present locally
+- Locked split artifact expectations:
+  - columns: `TransactionID`, `TransactionDT`, `split`
+  - contiguous time-based split using `TransactionDT`
+## D06-EVAL-04 Split Artifact Schema (Deferred Generation)
+
+- Created placeholder split manifest: `evaluation/artifacts/manifests/split_manifest_v1.json`
+- Created header-only split assignments schema file: `evaluation/artifacts/splits/split_assignments.csv`
+- Split generation deferred because IEEE-CIS dataset files are not yet present locally
+- Locked split artifact expectations:
+  - columns: `TransactionID`, `TransactionDT`, `split`
+  - contiguous time-based split using `TransactionDT`
+
+
+

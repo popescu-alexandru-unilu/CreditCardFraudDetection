@@ -1,0 +1,27 @@
+{
+  "name": "split_manifest_v1",
+  "status": "deferred_no_local_dataset",
+  "dataset_dependency": "IEEE-CIS train_transaction.csv + train_identity.csv not yet available locally",
+  "split_policy": {
+    "type": "time_ordered_contiguous",
+    "order_by": "TransactionDT",
+    "train_ratio": 0.70,
+    "validation_ratio": 0.15,
+    "test_ratio": 0.15,
+    "merge_rule": "LEFT JOIN train_transaction -> train_identity on TransactionID"
+  },
+  "artifacts": {
+    "split_assignments_csv": "evaluation/artifacts/splits/split_assignments.csv"
+  },
+  "planned_assignment_columns": [
+    "TransactionID",
+    "TransactionDT",
+    "split"
+  ],
+  "generation_notes": [
+    "Generate after local Kaggle dataset files are available",
+    "Sort by TransactionDT ascending before split",
+    "No random split",
+    "Use the same split assignments for all experiments"
+  ]
+}
