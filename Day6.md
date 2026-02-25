@@ -142,3 +142,26 @@ README.md
 - Created `evaluation/reports/join_split_integrity_checks.md`
 - Defined required validation checks for future IEEE-CIS merge/split execution
 - Dataset not available locally yet, so checks are specified but not executed
+## D06-TRC-01 RTM Update and Reprioritization
+
+- Updated `docs/traceability/rtm.csv` for Day 6 evaluation setup progress
+- `EVAL-01` -> `unverified` (workspace + protocol scaffolding exists)
+- `EVAL-02` -> `unverified` (time-split policy + artifact schema defined, generation deferred)
+- `EVAL-03` remains `missing` (cost-threshold workflow not implemented)
+- `REP-01` remains `missing` (no runnable evaluation reproducibility pipeline yet)
+- Re-ranked Day 6 gaps with dataset availability and actual split generation as top blockers
+
+
+## Top Gaps (Ranked after Day 6)
+
+1. IEEE-CIS dataset files are not present locally (blocks actual split generation and experiments)
+2. Time-based split artifacts are defined but not generated (`split_assignments.csv` is header-only)
+3. Join/split integrity checks are specified but not executed
+4. Evaluation scripts are stubs only (no real preprocessing implementation yet)
+5. Track A feature builder not implemented
+6. Rules baseline offline evaluator not implemented
+7. Track B feature policy implementation not started
+8. Experiment result artifact generation not started (`metrics`, `predictions`, `reports`)
+9. Evaluation reproducibility commands are not executable yet
+10. RTM evaluation rows are protocol-backed but not evidence-backed by real outputs
+
