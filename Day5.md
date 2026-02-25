@@ -58,3 +58,38 @@ Complete the end-to-end demo path and apply minimal Oracle tuning only where jus
 ![alt text](image.png)
 ![alt text](image-1.png)
 ![alt text](image-2.png)
+# API Documentation (Appendix D Draft)
+
+## Base URL
+- `http://localhost:8080/backend/api`
+
+## 1. Create Transfer
+- Endpoint: `POST /transfer`
+- Purpose: Submit a transfer for fraud assessment and persistence
+- Expected Status: `201 Created`
+- Evidence File: `docs/evidence/api/post-transfer.json`
+
+### Example Request (JSON)
+```json
+{
+  "externalRef": "D05-EVID-001",
+  "cardToken": "card_day5_001",
+  "amount": 131,
+  "currency": "USD",
+  "vendorId": "v-day5",
+  "vendorCountry": "US",
+  "customerId": "c-day5",
+  "ipAddress": "203.0.113.88",
+  "transferTime": "2026-02-24T01:15:00"
+}
+
+## D05-API-01 API Docs Draft
+
+- Created `docs/traceability/api_docs.md` (Appendix D draft)
+- Added examples for:
+  - POST `/transfer`
+  - GET `/transfer/{id}`
+  - GET `/transfer/{id}/status`
+  - GET `/transfer` list/search
+  - `400`, `404`, `409` error responses
+- All examples reference saved evidence under `docs/evidence/api/`
