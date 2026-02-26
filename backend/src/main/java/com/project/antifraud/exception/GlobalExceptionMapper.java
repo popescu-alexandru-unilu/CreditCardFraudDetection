@@ -16,7 +16,7 @@ public class  GlobalExceptionMapper implements ExceptionMapper<Throwable>{
     @Override
     public Response toResponse(Throwable e){
         //bean validation errors from  annotations
-        Throwable resolved = (e.getCause() != null) ? e.getCause() : e;
+        Throwable resolved = rootCause(e);
         if (resolved instanceof ConstraintViolationException) {
             return badRequest("Validation failed", violationDetails((ConstraintViolationException)resolved));  }
 
@@ -65,7 +65,7 @@ private String safeMessage(Throwable e){
 private Throwable rootCause( Throwable e){
     Throwable curr = e;
     int g = 0;
-    while (curr!=null && curr.getCause()!= null && curr.getCause()!= curr && g < 20){
+    while (curr!=null && curr.getCause()!= null && curr.getCause() != curr && g < 20){
         curr = curr.getCause();
         g++;
     }
