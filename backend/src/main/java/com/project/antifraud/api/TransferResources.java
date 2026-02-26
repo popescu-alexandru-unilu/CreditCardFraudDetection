@@ -57,15 +57,14 @@ public class TransferResources{
 
     )
     {
-        Assessment approval =parseAssessment(decisionParam);
-        LocalDateTime fromDate = parseDate(from,"from");
-         LocalDateTime toDate = parseDate(to,"to");
+       SearchParams params = parseSearchParam(decisionParam, from, to);
+
           return fraudDetectionService.search(
-            approval,
+           params.approval,
             riskMin,
             riskMax,
-            fromDate,
-            toDate,
+            params.fromDate,
+            params.toDate,
             cardToken,
             vendorId,
             page,
@@ -94,5 +93,23 @@ public class TransferResources{
             throw new BadRequestException("Invalid  date-time for parameter" + parameterName);
         }
     }
+    private SearchParams parseSearchParam(String decisionParam, String from,String to){
+        Assessment approval= parseAssessment(decisionParam);
+        LocalDateTime fromDate=parseDate(from,"from");
+        LocalDateTime toDate = parseDate(to,"to");
+        return new SearchParams(approval,fromDate, toDate);
+    }
+    private static final class SearchParams{
+        final Assessment approval;
+        final LocalDateTime fromDate;
+        final LocalDateTime toDate;
+
+        SearchParams(Assessment approval, LocalDateTime fromDate, LocalDateTime toDate){
+            this.approval =approval;
+            this.fromDate= fromDate;
+            this.toDate = toDate;
+        }
+    }
+    
 }
 
