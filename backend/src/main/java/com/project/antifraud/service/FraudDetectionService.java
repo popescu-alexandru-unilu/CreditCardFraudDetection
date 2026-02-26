@@ -37,68 +37,34 @@ public  class FraudDetectionService{
     private  RuleEngine ruleEngine;
     //we check for existing transfers
     public Transfer processTransfer(Transfer transfer){
-        LocalDateTime from = transfer.getTransferTime().minusMinutes(10);
+        long recentCount = countRecentCardTransfers(transfer);
         // 1. Ask the database if this reference is already taken
-transferRepo.findByExternalRef(transfer.getExternalRef())
-    // 2. If it is present, throw the specific ConflictException
-    .ifPresent(existing -> {
-        throw new ConflictException("Transfer already exists with reference: " + transfer.getExternalRef());
-    });
+  assertExternalRefIsUnique(transfer.getExternalRef());
         // Optional<Transfer> existing=transferRepo.findByExternalRef(transfer.getExternalRef());
         // if (existing.isPresent()){//we reuse the same externalRef by using isPresent()
         //     throw new RuntimeException("Transfer is already existing with this external reference");
 
         // }
        
-        long recentCount = transferRepo.countRecentCardToken(
-            transfer.getCardToken(),
-            from,
-            transfer.getTransferTime()
-        );
-        boolean blacklisted = cardDetailsRepo.isBlackListed(transfer.getCardToken());
-         boolean whitelisted = cardDetailsRepo.isWhiteListed(transfer.getCardToken());
-            FraudEvaluation eval = ruleEngine.evaluate(
-            transfer,
-            recentCount,
-            blacklisted,
-            whitelisted
-         );
-         Mode mode =Mode.fromProp();
-         double rulesP=pRules(eval.getRiskScore());
-         double mlP=(mode == Mode.RULES) ? 0.0 : modelScorer.predictProba(featureBuilder.build(transfer));
        
+        boolean blacklisted = isBlackListedCard(transfer.getCardToken());
+         boolean whitelisted = isWhiteListedCard(transfer.getCardToken());
+           FraudEvaluation eval = evaluateRules(transfer, recentCount, blacklisted, whitelisted);
 
-         double w = propDouble("scoring.hybrid.weight","0.70");
-         double p= switch(mode){
-            case RULES -> rulesP;
-            case ML -> mlP;
-            case HYBRID -> clamp01(w*mlP +(1.0-w) * rulesP);
-         };
-         Assessment decision =triage(p);
-         int riskScore=(mode == Mode.RULES) ? eval.getRiskScore() : riskFromP(p);
-         double amt = transfer.getAmount() == null ? 0.0 : transfer.getAmount().doubleValue();
-         if (amt >= 10000){
-            decision =Assessment.BLOCK;
-            riskScore= Math.max(riskScore,100);
-         }else if ( amt >= 5000){
-            decision = Assessment.REVIEW;
-            riskScore = Math.max(riskScore,50);
-         }
+         Mode mode =Mode.fromProp();
+         double p = calculateProbability(transfer, eval, mode);
+
+         DecisionOutcome outcome =calculateDecision(transfer, eval, mode ,p);
+         Assessment decision = outcome.decision;
+         int riskScore=outcome.riskScore;
          TransactionRecord record = new TransactionRecord();
          record.setRiskScore(riskScore);
          record.setApproval(decision);
          record.setProcessedAt(LocalDateTime.now());
 
-         List<ActivationRules> rules = new ArrayList<>();
-         for(RuleMatch m : eval.getRuleMatches() ){
-            ActivationRules r = new ActivationRules();
-            r.setRuleCode(m.getRuleCode());
-            r.setDescription(m.getDescription());
-            r.setPoints(m.getPoints());
-            r.setTransactionRecord(record);
-            rules.add(r);
-         }
-         record.setRules(rules);
+         //
+        record.setRules(buildActivationRules(record, eval));
+
          // here connect the objects
          record.setTransfer(transfer);
          transfer.setResult(record);
@@ -172,6 +138,89 @@ transferRepo.findByExternalRef(transfer.getExternalRef())
         if ( x >=tReview) return Assessment.REVIEW;
         return Assessment.APPROVE;
     }
+    private void assertExternalRefIsUnique(String externalRef){
+        transferRepo.findByExternalRef(externalRef)
+    // 2. If it is present, throw the specific ConflictException
+    .ifPresent(existing -> {
+        throw new ConflictException("Transfer already exists with reference: " + externalRef);
+    });
+    }
+    private long countRecentCardTransfers(Transfer transfer){
+        LocalDateTime from = transfer.getTransferTime().minusMinutes(10);
+         return transferRepo.countRecentCardToken(
+            transfer.getCardToken(),
+            from,
+            transfer.getTransferTime()
+        );
+    }
+    private boolean isBlackListedCard(String cardToken){
+        return cardDetailsRepo.isBlackListed(cardToken);
+    }
+    private boolean isWhiteListedCard(String cardToken){
+        return cardDetailsRepo.isWhiteListed(cardToken);
+    }
+    private FraudEvaluation evaluateRules( Transfer transfer,
+           long  recentCount,
+          boolean   blacklisted,
+           boolean  whitelisted){
+        return ruleEngine.evaluate(
+            transfer,
+            recentCount,
+            blacklisted,
+            whitelisted
+         );
+    }
+    private double calculateProbability(Transfer transfer, FraudEvaluation eval, Mode mode){
+        double rulesP=pRules(eval.getRiskScore());
+         double mlP=(mode == Mode.RULES) ? 0.0 : modelScorer.predictProba(featureBuilder.build(transfer));
+       
+
+         double hybridWeight = propDouble("scoring.hybrid.weight","0.70");
+         return switch(mode){
+            case RULES -> rulesP;
+            case ML -> mlP;
+            case HYBRID -> clamp01(hybridWeight *mlP +(1.0-hybridWeight) * rulesP);
+         };
+    }
+    private static final class DecisionOutcome{
+        final Assessment decision;
+        final int riskScore;
+        DecisionOutcome(Assessment decision, int riskScore){
+            this.decision=decision;
+            this.riskScore =riskScore;
+        }
+    }
+    private DecisionOutcome calculateDecision(
+        Transfer transfer,
+        FraudEvaluation eval,
+        Mode mode,
+        double probability
+    ){
+        Assessment decision =triage(probability);
+         int riskScore=(mode == Mode.RULES) ? eval.getRiskScore() : riskFromP(probability);
+         double amount = transfer.getAmount() == null ? 0.0 : transfer.getAmount().doubleValue();
+         if (amount >= 10000){
+            decision =Assessment.BLOCK;
+            riskScore= Math.max(riskScore,100);
+         }else if ( amount >= 5000){
+            decision = Assessment.REVIEW;
+            riskScore = Math.max(riskScore,50);
+         }
+         return new DecisionOutcome(decision, riskScore);
+    }
+    private List<ActivationRules>buildActivationRules(TransactionRecord record, FraudEvaluation eval){
+        List<ActivationRules> rules = new ArrayList<>();
+         for(RuleMatch m : eval.getRuleMatches() ){
+            ActivationRules rule = new ActivationRules();
+            rule.setRuleCode(m.getRuleCode());
+            rule.setDescription(m.getDescription());
+            rule.setPoints(m.getPoints());
+            rule.setTransactionRecord(record);
+            rules.add(rule);
+         }
+         return rules;
+    }
+    
 
 
 
