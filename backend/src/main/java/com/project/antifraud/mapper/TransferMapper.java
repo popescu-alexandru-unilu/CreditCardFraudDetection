@@ -5,6 +5,7 @@ import com.project.antifraud.entity.ActivationRules;
 import javax.enterprise.context.ApplicationScoped;
 import java.util.ArrayList;
 import com.project.antifraud.dto.ActivationRulesDto;
+import java.util.List;
 
 import com.project.antifraud.dto.TransferRequest;
 import com.project.antifraud.dto.TransferResponse;
@@ -30,42 +31,17 @@ public class TransferMapper{
      }
      public TransferResponse toResponse(Transfer t){
         TransferResponse r = new TransferResponse();
-        r.setId(t.getId());
-        r.setExternalRef(t.getExternalRef());
-        r.setCardToken(t.getCardToken());
-        r.setAmount(t.getAmount());
-        r.setCurrency(t.getCurrency());
-        r.setVendorId(t.getVendorId());
-        r.setVendorCountry(t.getVendorCountry());
-        r.setCustomerId(t.getCustomerId());
-        r.setIpAddress(t.getIpAddress());
-        r.setTransferTime(t.getTransferTime());
-        r.setCreatedAt(t.getCreatedAt());
+        mapTransferFields(t,r);
         TransactionRecord result = t.getResult();
         if (result == null){
             r.setActivationRules(Collections.emptyList());
             return r;
         }
        
-        r.setRiskScore(result.getRiskScore());
-        r.setApproval(result.getApproval());
-        r.setProcessedAt(result.getProcessedAt());
+      mapResultFields(result,r);
 
-        if (result.getRules() == null || result.getRules().isEmpty()){
-                r.setActivationRules(Collections.emptyList());
-        return r;
-            }
-
-        ArrayList<ActivationRulesDto> mappedRules = new ArrayList<>();
-        for(ActivationRules rule : result.getRules()){
-            ActivationRulesDto dto = new ActivationRulesDto(
-                rule.getRuleCode(),
-                rule.getDescription(),
-                rule.getPoints()
-            );
-            mappedRules.add(dto);
-        }
-          r.setActivationRules(mappedRules);
+        
+          r.setActivationRules(mapActivationRules(result));
           return r;
        
             
@@ -85,6 +61,41 @@ public class TransferMapper{
         }
         private String upper(String s){
             return s == null ? null : s.toUpperCase();
+        }
+        private void mapTransferFields(Transfer source, TransferResponse target){
+            target.setId(source.getId());
+        target.setExternalRef(source.getExternalRef());
+        target.setCardToken(source.getCardToken());
+        target.setAmount(source.getAmount());
+        target.setCurrency(source.getCurrency());
+        target.setVendorId(source.getVendorId());
+        target.setVendorCountry(source.getVendorCountry());
+        target.setCustomerId(source.getCustomerId());
+        target.setIpAddress(source.getIpAddress());
+        target.setTransferTime(source.getTransferTime());
+        target.setCreatedAt(source.getCreatedAt());
+        }
+        private void mapResultFields(TransactionRecord result, TransferResponse target){
+            target.setRiskScore(result.getRiskScore());
+        target.setApproval(result.getApproval());
+        target.setProcessedAt(result.getProcessedAt());
+        }
+        private List<ActivationRulesDto>mapActivationRules(TransactionRecord result){
+            if (result.getRules() == null || result.getRules().isEmpty()){
+              
+        return  Collections.emptyList();
+            }
+
+        ArrayList<ActivationRulesDto> mappedRules = new ArrayList<>();
+        for(ActivationRules rule : result.getRules()){
+            ActivationRulesDto dto = new ActivationRulesDto(
+                rule.getRuleCode(),
+                rule.getDescription(),
+                rule.getPoints()
+            );
+            mappedRules.add(dto);
+        }
+        return mappedRules;
         }
 
 
