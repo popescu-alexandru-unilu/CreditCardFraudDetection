@@ -56,7 +56,7 @@ public class TransferRepo{
         .getSingleResult();
     }
     public List<Transfer>search(Assessment approval,Integer riskMinimum,Integer riskMaximum,LocalDateTime from,LocalDateTime to,String cardToken,String vendorId,int page,int size){
-        String jpql="select distinct t from Transfer t " + 
+      String jpql="select distinct t from Transfer t " + 
             "left join  t.result r "  +    
             "where (:approval is null or r.approval = :approval) "  + 
             "and (:riskMinimum is null or r.riskScore >= :riskMinimum) "  + 
@@ -74,13 +74,16 @@ public class TransferRepo{
             .setParameter("to",to)
             .setParameter("cardToken", blankToNull(cardToken))
             .setParameter("vendorId", blankToNull(vendorId));
-            q.setFirstResult(page*size);
-            q.setMaxResults(size);
+          
             return q.getResultList();
     }
     private String blankToNull(String b){
         if ( b == null) return null;
         b=b.trim();
         return b.isEmpty()?null:b;
+    }
+    private void applyPagination(TypedQuery<Transfer>query, int page, int size){
+          query.setFirstResult(page*size);
+            query.setMaxResults(size);
     }
 }

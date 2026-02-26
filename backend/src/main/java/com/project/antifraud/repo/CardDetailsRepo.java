@@ -30,10 +30,13 @@ public class CardDetailsRepo{
         return Optional.of(rows.get(0));
     }
     public boolean isBlackListed(String cardToken){
-        return findActive(cardToken,CollectionType.BLACKLIST).isPresent();
+        return isListed(cardToken,CollectionType.BLACKLIST);
     }
     public boolean isWhiteListed(String cardToken){
-        return findActive(cardToken,CollectionType.WHITELIST).isPresent();
+        return isListed(cardToken,CollectionType.WHITELIST);
+    }
+    private boolean isListed(String cardToken, CollectionType type){
+        return findActive(cardToken, type).isPresent();
     }
 
 }
