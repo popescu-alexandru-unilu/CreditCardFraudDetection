@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import com.project.antifraud.features.FeatureSchema;
 import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
+import com.project.antifraud.features.FeatureVector;
 
 @Stateless
 public class ModelTrainer{
@@ -16,19 +17,18 @@ public class ModelTrainer{
     private DatasetLoader loader;
     @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public void trainAndSave (Path modelPath, int epochs, int batchSize,double lr, int maxRows)throws Exception{
-     int n= FeatureSchema.toArray(new com.project.antifraud.features.FeatureVector(
-        0,0,0,0,0,0,0,0,0,0,0
-     )).length;   
-     double [] w = new double[n];
+     int featureCount= getFeatureCount();
+  
+     double [] w = new double[featureCount];
      double b =0.0;
      double wPos=10.0;
      double wNeg=1.0;
      int totalSeen=0;
      long totalRows = loader.countAll();
-long totalSteps = (maxRows > 0)
-        ? Math.min((long) maxRows, totalRows)
-        : totalRows * (long) epochs;
-long startMs = System.currentTimeMillis();
+     long totalSteps = computeTotalSteps(totalRows,epochs, maxRows);
+     long startMs=System.currentTimeMillis();
+      
+
 
      for ( int epoch = 0; epoch < epochs; epoch++){
         int offset=0;
@@ -38,20 +38,25 @@ long startMs = System.currentTimeMillis();
             if ( batch.isEmpty())break;
             offset+=batch.size();
             totalSeen += batch.size();
-            if (totalSteps > 0 && (totalSeen % (batchSize * 20) == 0 || batch.size() < batchSize)) {
-    logTrainProgress(totalSeen, totalSteps, startMs, epoch + 1, epochs);
-}
-
-            for ( DatasetLoader.Example ex : batch){
-                double p =sigmoid(dot(w,ex.x)+b);
-                double err = p -ex.y;
-                double weight = (ex.y==1)? wPos : wNeg;
-                for ( int  i = 0; i < w.length; i++){
-                    w[i] -= lr * weight * err * ex.x[i];
-
-                }
-                b-= lr*weight * err;
+            if (shouldLogProgress(totalSeen, totalSteps,batch.size(), batchSize)){
+                 logTrainProgress(totalSeen, totalSteps, startMs, epoch+1, epochs);
             }
+    //         if (totalSteps > 0 && (totalSeen % (batchSize * 20) == 0 || batch.size() < batchSize)) {
+    // logTrainProgress(totalSeen, totalSteps, startMs, epoch + 1, epochs);
+
+
+            b = trainBatch(batch,w,b,lr,wPos,wNeg);
+            // for ( DatasetLoader.Example ex : batch){
+            //     double p =sigmoid(dot(w,ex.x)+b);
+            //     double err = p -ex.y;
+            //     double weight = (ex.y==1)? wPos : wNeg;
+            //     for ( int  i = 0; i < w.length; i++){
+            //         w[i] -= lr * weight * err * ex.x[i];
+
+            //     }
+            //     b-= lr*weight * err;
+            // }
+
             if (batch.size()< batchSize) break;
          }
      }
@@ -70,6 +75,28 @@ long startMs = System.currentTimeMillis();
         try(OutputStream os = Files.newOutputStream(path)){
             p.store(os,"LogisticReg model");
         }
+    }
+    private int  getFeatureCount(){
+        return FeatureSchema.toArray(new FeatureVector(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)).length;
+    }
+    private long computeTotalSteps(long totalRows, int epochs, int maxRows){
+        return (maxRows > 0) ? Math.min((long) maxRows,totalRows) : totalRows * (long)epochs;
+    }
+    private boolean shouldLogProgress(int totalSeen,long totalSteps, int currentBatchSize,int batchSize){
+       return  totalSteps > 0 && (totalSeen % (batchSize * 20) == 0 || currentBatchSize < batchSize);
+    }
+    private double trainBatch (List<DatasetLoader.Example> batch, double [] w,double b,double lr,double wPos, double wNeg ){
+        for ( DatasetLoader.Example ex : batch){
+                 double p =sigmoid(dot(w,ex.x)+b);
+                 double err = p -ex.y;
+                 double weight = (ex.y==1)? wPos : wNeg;
+                 for ( int  i = 0; i < w.length; i++){
+                     w[i] -= lr * weight * err * ex.x[i];
+
+                 }
+               b-= lr*weight * err;
+    }
+    return b;
     }
     private static double dot (double []w, double x []){
         double s =0.0;
@@ -100,5 +127,4 @@ long startMs = System.currentTimeMillis();
         bar, seen, total, pct * 100.0, epoch, epochs, elapsedSec, etaSec, rate
     );
 }
-
 }
