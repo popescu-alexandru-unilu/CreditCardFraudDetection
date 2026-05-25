@@ -1,96 +1,83 @@
---Credit card fraud system - db schema
---create unique Ids automatically for each table
- CREATE  SEQUENCE transactions
+CREATE SEQUENCE seq_transaction_records
  START WITH 1
  INCREMENT BY 1
- NOCACHE
- NOCYCLE;
+CREATE SEQUENCE seq_scoring_results
+START WITH 1
+INCREMENT BY 1
 
- CREATE SEQUENCE seq_transaction_records
- START WITH 1
- INCREMENT BY 1
- NOCACHE
- NOCYCLE;
 
- CREATE SEQUENCE seq_activation_rules
- START WITH 1
- INCREMENT BY 1
- NOCACHE
- NOCYCLE;
 
- CREATE SEQUENCE seq_card_collection
- START WITH 1
- INCREMENT BY 1
- NOCACHE
- NOCYCLE;
 
- --main tables;
- --Transfers(Transactions) table  : we store every transaction attempt made with a credit card  
- CREATE TABLE transfers(
-ID NUMBER(21) PRIMARY KEY,
-EXTERNAL_REF VARCHAR2(90) unique,-- external system reference
-CARD_TOKEN VARCHAR2(90) NOT NULL,-- for security
-AMOUNT NUMBER(21,4) NOT NULL,--transaction amount
-CURRENCY CHAR(3) NOT NULL,--currency(usd,eur...)
 
-VENDOR_ID VARCHAR(284) NOT NULL,--merchant who processed this
-VENDOR_COUNTRY VARCHAR2(2) NOT NULL,--the country
 
-CUSTOMER_ID VARCHAR(84) NOT NULL,
-IP_ADDRESS VARCHAR(49) NOT NULL,
-
-TRANSFER_TIME TIMESTAMP NOT NULL,-- when transaction happened
-CREATED_AT TIMESTAMP NOT NULL   --when we record it in our system
- );
-
- -- record table: we store the fraud detection decision for each transfer one record per transaction
  
- CREATE TABLE transaction_records(
-ID NUMBER(21) PRIMARY KEY,
-TRANSFER_ID NUMBER(21) NOT NULL unique,--links to the transfer id (1 to 1 relationship)
+ -- we name the columns after the dataset Sparkov, in order to match the ML model fields
+ CREATE TABLE TRANSACTION_RECORDS(
 
-RISK_SCORE NUMBER(6) NOT NULL,
-APPROVAL VARCHAR2(12) NOT NULL, --final decision(approve,review,or block)
-PROCESSED_AT TIMESTAMP NOT NULL,--when we made the decision
-CONSTRAINT FK_RECORD_TRANSACTION
-FOREIGN KEY (TRANSFER_ID)
-REFERENCES transfers(ID),
-CONSTRAINT CK_RESULT_APPROVAL
-CHECK (APPROVAL IN ('APPROVE', 'REVIEW', 'BLOCK'))
+ID NUMBER(15) PRIMARY KEY,
+UNIX_TIME NUMBER(15) ,
+CITY_POP NUMBER(15) ,
+LAT NUMBER(10,6) ,
+LONGITUDE NUMBER(10,6),
+AMOUNT NUMBER(20,6) ,
+MERCH_LAT NUMBER(10,6) ,
+MERCH_LONG NUMBER(10,6) ,
+TRANS_NUM VARCHAR2(130)  unique,
+GENDER VARCHAR2(12) ,
+ZIP VARCHAR2(32) ,
+
+CREDIT_CARD_NUM VARCHAR2(68) ,
+MERCHANT VARCHAR2(240) ,
+CATEGORY VARCHAR2(132) ,
+FIRST_NAME VARCHAR2(100),
+LAST_NAME VARCHAR2(100) ,
+STREET VARCHAR2(240) ,
+JOBS VARCHAR2(235) ,
+STATES VARCHAR2(32) ,
+SOURCE_MODE  VARCHAR2(68) ,
+CITY VARCHAR2(32),
+DATE_BIRTH  DATE ,
+TRANS_DATE_TRANS_TIME NUMBER(34) , 
+CREATED_AT TIMESTAMP 
+
 
  );
- --we store which fraud detection rules were triggered for each result;multiple rules can trigger for one transaction
- CREATE TABLE activation_rules(
-ID NUMBER(21) PRIMARY KEY,
-RECORD_ID NUMBER(21) NOT NULL ,
 
-RULE_CODE VARCHAR2(68) NOT NULL,
-DESCRIPTION VARCHAR2(257),
-POINTS NUMBER(6) NOT NULL,
-CONSTRAINT FK_ACTIVATION_RESULT
-FOREIGN KEY (RECORD_ID)
-REFERENCES transaction_records(ID)
+
+ CREATE TABLE SCORING_RESULTS(
+ID NUMBER(15) PRIMARY KEY,
+TRANSACTION_ID NUMBER(15) NOT NULL unique,
+
+DECISION VARCHAR2(19) NOT NULL,
+RISK_SCORE NUMBER(10,6) NOT NULL,
+THRESHOLD NUMBER(10,6) NOT NULL,
+SCORING_VERSION VARCHAR2(129) NOT NULL,
+MODEL_USED VARCHAR2(129) NOT NULL,
+SCORING_PATH VARCHAR2(34) NOT NULL,
+
+CREATED_AT TIMESTAMP NOT NULL, 
+
+CONSTRAINT scoring_result
+        FOREIGN KEY (TRANSACTION_ID)
+        REFERENCES TRANSACTION_RECORDS (ID),
+    CONSTRAINT scoring_result_decisive
+        CHECK (decision IN ('APPROVE', 'REVIEW', 'BLOCK'))-- we make sure only 3 rules are applied,3-way system that uses a specific threshold to decide
+     CONSTRAINT scoring_result_path
+     CHECK(SCORING_PATH IN ('ML_PRIMARY', 'MILP_FALLBACK'))   --in this line of code we allow only MILP and ML XGBoost our champion model that is used as primary
+
+
  );
 
- CREATE TABLE card_collection(
-ID NUMBER(21) PRIMARY KEY,
-CARD_TOKEN VARCHAR2(84) NOT NULL ,
-COLLECTION_TYPE VARCHAR2(12) NOT NULL,
-ACTIVE NUMBER(1) DEFAULT 1 NOT NULL,
-REASON VARCHAR2(257) NOT NULL,
-CREATED_AT TIMESTAMP NOT NULL,
 
-CONSTRAINT CK_COLLECTION_TYPE
-CHECK (COLLECTION_TYPE IN ('BLACKLIST', 'WHITELIST')),
-CONSTRAINT CK_COLLECTION_TYPE_ACTIVE
-CHECK (ACTIVE IN (0,1))
- );
+ CREATE INDEX transactionRecords
+ON TRANSACTION_RECORDS (TRANS_NUM);
 
- CREATE TABLE transfer_labels(
-  TRANSFER_ID NUMBER(21) PRIMARY KEY,
-  IS_FRAUD NUMBER(1) NOT NULL CHECK (IS_FRAUD IN (0,1)),
-  CONSTRAINT FK_LABELTRANSFER FOREIGN KEY (TRANSFER_ID)REFERENCES transfers(ID)
- );
+ CREATE INDEX transactionExecuted
+    ON TRANSACTION_RECORDS (created_at);
+
+
+
+
 
  
 

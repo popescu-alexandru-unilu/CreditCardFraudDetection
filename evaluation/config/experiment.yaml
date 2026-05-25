@@ -1,4 +1,4 @@
-@'
+
 experiment:
   name: ieee_cis_baseline
   dataset:
@@ -18,4 +18,3 @@ experiment:
     - logistic_regression
     - random_forest
   random_seed: 42
-'@ | Set-Content .\evaluation\config\experiment.yaml

@@ -1,0 +1,138 @@
+{
+  "thresholds": {
+    "amt": {
+      "0.75": 83.06,
+      "0.85": 110.73,
+      "0.9": 136.51,
+      "0.95": 196.15
+    },
+    "merchant_distance_km": {
+      "0.75": 98.54227943642971,
+      "0.85": 107.82592127553872,
+      "0.9": 112.82417205424154,
+      "0.95": 120.49927192303353
+    },
+    "amount_vs_past_mean": {
+      "0.75": 1.211134556780765,
+      "0.85": 1.6625806577912419,
+      "0.9": 2.0616592649679557,
+      "0.95": 2.7420283860115116
+    },
+    "amount_zscore": {
+      "0.75": 0.12487021339853809,
+      "0.85": 0.41802999575225025,
+      "0.9": 0.6972463927935173,
+      "0.95": 1.2400884033912942
+    },
+    "category_amount_zscore": {
+      "0.75": 0.36996057033626434,
+      "0.85": 0.9364110357875497,
+      "0.9": 1.389420913865419,
+      "0.95": 2.2726840388810046
+    },
+    "txn_count_last_1h": {
+      "0.75": 0.0,
+      "0.85": 1.0,
+      "0.9": 1.0,
+      "0.95": 1.0
+    },
+    "total_amt_last_24h": {
+      "0.75": 319.1899999999998,
+      "0.85": 445.17,
+      "0.9": 557.5600000000002,
+      "0.95": 778.2440000000017
+    },
+    "unique_merchants_last_24h": {
+      "0.75": 5.0,
+      "0.85": 6.0,
+      "0.9": 7.0,
+      "0.95": 9.0
+    },
+    "travel_speed_kmh": {
+      "0.75": 54.77866666146385,
+      "0.85": 103.3859314588793,
+      "0.9": 163.856393005476,
+      "0.95": 348.9816579649742
+    },
+    "hours_since_last_txn": {
+      "0.75": 11.665,
+      "0.85": 17.440833333333334,
+      "0.9": 22.328833333333346,
+      "0.95": 32.70638888888889
+    }
+  },
+  "categorical_cols": [
+    "category",
+    "gender",
+    "state"
+  ],
+  "dummy_columns": [
+    "category_entertainment",
+    "category_food_dining",
+    "category_gas_transport",
+    "category_grocery_net",
+    "category_grocery_pos",
+    "category_health_fitness",
+    "category_home",
+    "category_kids_pets",
+    "category_misc_net",
+    "category_misc_pos",
+    "category_personal_care",
+    "category_shopping_net",
+    "category_shopping_pos",
+    "category_travel",
+    "gender_F",
+    "gender_M",
+    "state_AK",
+    "state_AL",
+    "state_AR",
+    "state_AZ",
+    "state_CA",
+    "state_CO",
+    "state_CT",
+    "state_DC",
+    "state_DE",
+    "state_FL",
+    "state_GA",
+    "state_HI",
+    "state_IA",
+    "state_ID",
+    "state_IL",
+    "state_IN",
+    "state_KS",
+    "state_KY",
+    "state_LA",
+    "state_MA",
+    "state_MD",
+    "state_ME",
+    "state_MI",
+    "state_MN",
+    "state_MO",
+    "state_MS",
+    "state_MT",
+    "state_NC",
+    "state_ND",
+    "state_NE",
+    "state_NH",
+    "state_NJ",
+    "state_NM",
+    "state_NV",
+    "state_NY",
+    "state_OH",
+    "state_OK",
+    "state_OR",
+    "state_PA",
+    "state_RI",
+    "state_SC",
+    "state_SD",
+    "state_TN",
+    "state_TX",
+    "state_UT",
+    "state_VA",
+    "state_VT",
+    "state_WA",
+    "state_WI",
+    "state_WV",
+    "state_WY"
+  ]
+}

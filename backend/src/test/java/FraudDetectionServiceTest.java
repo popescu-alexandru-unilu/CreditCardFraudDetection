@@ -1,151 +1,145 @@
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
+package com.project.antifraud.service;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
-
-import com.project.antifraud.service.FraudDetectionService;
-import com.project.antifraud.service.RuleEngine;
-import com.project.antifraud.service.FraudEvaluation;
+import com.project.antifraud.dto.TransferRequest;
+import com.project.antifraud.dto.TransferResponse;
 import com.project.antifraud.entity.Assessment;
-import com.project.antifraud.entity.Transfer;
-import com.project.antifraud.ml.ModelScorer;
-import com.project.antifraud.features.FeatureBuilder;
-import com.project.antifraud.features.FeatureVector;
-import com.project.antifraud.repo.TransferRepo;
-import com.project.antifraud.repo.CardDetailsRepo;
+import com.project.antifraud.entity.ScoringResult;
+import com.project.antifraud.entity.TransactionSubmission;
+import com.project.antifraud.mapper.MappingObjects;
+import com.project.antifraud.repo.ScoringResultRepo;
+import com.project.antifraud.repo.TransactionSubmissionRepo;
+
+
 @ExtendWith(MockitoExtension.class)
 class FraudDetectionServiceTest{
-@Mock FeatureBuilder featureBuilder;
-@Mock TransferRepo transferRepo;
-@Mock CardDetailsRepo cardDetailsRepo;
 
 
-@Mock
-RuleEngine ruleEngine;
-@Mock
-ModelScorer modelScorer;
+ @Mock private TransactionSubmissionRepo transactionRepo;
+    @Mock private ScoringResultRepo scoringRepo;
+    @Mock private MappingObjects mapper;
+
 @InjectMocks
-FraudDetectionService svc;
-
+    FraudDetectionService svc;
 @Test
-void blockWhenAmountOver10k(){
-    Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("12000"));// The trigger for the blcok;
-    t.setTransferTime(LocalDateTime.now());
+void shouldUseFallbackWhenPrimaryFails() {
+    // Arrange
+    FraudDetectionService spy1= spy(svc);
+    TransferRequest req=createRequest();
+    doReturn(null).when(spy1).requestPrimaryScore(req);
+     doReturn(createFallbackPayLoad()).when(spy1).requestFallbackScore(req);
+     TransactionSubmission submission = createSubmission();
+     ScoringResult scoringResult=createScoringResult();
+     TransferResponse response = new TransferResponse();
+     when(mapper.toScoringResult(
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any()
+     )).thenReturn(scoringResult);
+     when(transactionRepo.save(submission)).thenReturn(submission);
+     when(mapper.toTransactionSubmission(req, "WEB_FORM")).thenReturn(submission);
+     when(mapper.toTransferResponse(scoringResult, submission)).thenReturn(response);
+    spy1.submitTransfer(req);
+    verify(spy1).requestFallbackScore(req);
     
-
-   //ell the mock to return an "Approve" result so we can prove;hat the 12,000 amount overrides it to a "Block"
-    FraudEvaluation fe =new FraudEvaluation();
-  
-    fe.setAssessment(Assessment.APPROVE);
-      fe.setRiskScore(10);
-     
-    when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean())).thenReturn(fe);
-     when(transferRepo.save(any())).thenAnswer(i -> i.getArgument(0));
-    Transfer saved = svc.processTransfer(t);
-    assertEquals(Assessment.BLOCK, saved.getResult().getApproval());
-}
-@Test
-void mlModelUsesModelProbability(){
-    System.setProperty("scoring.mode","ML");
-    try{
-
-    Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("100"));
-    t.setTransferTime(LocalDateTime.now());
-    t.setCardToken("safe-tok");
-// We simulate the ML model saying "This is only 10% risky"
-    when(modelScorer.predictProba(any())).thenReturn(0.1);
-    
-   FraudEvaluation fe =new FraudEvaluation();
-    fe.setRiskScore(0);
-    fe.setAssessment(Assessment.APPROVE);
-    when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean()))
-        .thenReturn(fe);
    
+}
+@Test
+void shouldSavePrimaryResultWithoutUsingFallback (){
+    FraudDetectionService spy1= spy(svc);
+    TransferRequest req=createRequest();
+
+doReturn(createPrimaryPayLoad()).when(spy1).requestPrimaryScore(req);
+    TransactionSubmission submission = createSubmission();
+     ScoringResult scoringResult=createScoringResult();
+     TransferResponse response = new TransferResponse();
+     when(mapper.toScoringResult(
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any(),
+        org.mockito.ArgumentMatchers.any()
+     )).thenReturn(scoringResult);
+     when(transactionRepo.save(submission)).thenReturn(submission);
+     when(mapper.toTransactionSubmission(req, "WEB_FORM")).thenReturn(submission);
+     when(mapper.toTransferResponse(scoringResult, submission)).thenReturn(response);
+    spy1.submitTransfer(req);
+    verify(spy1,never()).requestFallbackScore(req);//pruimary returns data _> fallback should never be called
+}
+
+private FraudDetectionService.ScoringPayLoad createPrimaryPayLoad(){
+   return new FraudDetectionService.ScoringPayLoad( new BigDecimal("0.1111"),
+    Assessment.APPROVE,
+    FraudDetectionService.PRIMARY_MODEL_NAME,
+    new BigDecimal("0.82"),
+    FraudDetectionService.PRIMARY_SCORING_PATH,
+    "xgbboost_rimary_1");
+
+
+}
+private FraudDetectionService.ScoringPayLoad createFallbackPayLoad(){
+   return new FraudDetectionService.ScoringPayLoad( new BigDecimal("0.551"),
+    Assessment.REVIEW,
+    FraudDetectionService.FALLBACK_MODEL_NAME,
+    new BigDecimal("0.6678"),
+    FraudDetectionService.FALLBACK_SCORING_PATH,
+    "milp_rules_final_1");
+
+
+}
+private TransferRequest createRequest(){
+    TransferRequest req= new TransferRequest();
+    req.setAmount(new BigDecimal("160.55"));
+    req.setCity("Esch-Sur-Alzette");
+    req.setCityPop(2200000L);
+    req.setCategory("shopping_net");
+    req.setDob(LocalDate.of(1999,9,1));
+    req.setGender("male");
+    req.setLat(new BigDecimal("44.4268"));
+    req.setLongitude(new BigDecimal("26.1025"));
+    req.setJob("Engineer");
+    req.setState("LUX");
+    req.setTransDateTransTime(Long.MAX_VALUE);
+    req.setUnixTime(1714637700L);
+    req.setMerchant("fraud-check");
+    req.setZip("210202");
+    req.setTransNum("txn-123");
+    req.setMerchLat(new BigDecimal("44.4376"));
+    req.setMerchLong(new BigDecimal("26.1100"));
+    return req;
+}
+private TransactionSubmission createSubmission(){
+    return new TransactionSubmission();
     
-    when(transferRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
-    FeatureVector fv = mock(FeatureVector.class);
-when(featureBuilder.build(any())).thenReturn(fv);
-when(modelScorer.predictProba(fv)).thenReturn(0.1);
-
-    Transfer saved = svc.processTransfer(t);
-    assertEquals(Assessment.APPROVE, saved.getResult().getApproval());
-    verify(featureBuilder).build(any());
-
-    verify(modelScorer).predictProba(fv);}finally{
-
-   
-    System.clearProperty("scoring.mode"); }
-
 }
-@Test
-void reviewWhenAmountIsExactly5k() {
-    // 1. Arrange: Amount is exactly 5000
-    Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("5000"));
-    t.setTransferTime(LocalDateTime.now());
-
-    // Setup a "Safe" evaluation (Score 10, APPROVE)
-    setupSafeMocks(10);
-
-    // 2. Act
-    Transfer result = svc.processTransfer(t);
-
-    // 3. Assert: Should be upgraded to REVIEW and score at least 50
-    assertEquals(Assessment.REVIEW, result.getResult().getApproval());
-    assertTrue(result.getResult().getRiskScore() >= 50);
-}
-
-@Test
-void blockWhenAmountIsExactly10k() {
-    // 1. Arrange: Amount is exactly 10000
-    Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("10000"));
-    t.setTransferTime(LocalDateTime.now());
-
-    setupSafeMocks(10);
-
-    // 2. Act
-    Transfer result = svc.processTransfer(t);
-
-    // 3. Assert: Should be upgraded to BLOCK and score at least 100
-    assertEquals(Assessment.BLOCK, result.getResult().getApproval());
-    assertTrue(result.getResult().getRiskScore() >= 100);
-}
-
-@Test
-void approveWhenAmountBelow5000AndLowRisk() {
-    // 1. Arrange: Amount is just under the limit
-    Transfer t = new Transfer();
-    t.setAmount(new BigDecimal("4999.99"));
-    t.setTransferTime(LocalDateTime.now());
-
-    setupSafeMocks(10);
-
-    // 2. Act
-    Transfer result = svc.processTransfer(t);
-
-    // 3. Assert: No override happens
-    assertEquals(Assessment.APPROVE, result.getResult().getApproval());
-    assertEquals(10, result.getResult().getRiskScore());
-}
-
-// Helper method to keep the tests clean and readable
-private void setupSafeMocks(int score) {
-    FraudEvaluation fe = new FraudEvaluation();
-    fe.setAssessment(Assessment.APPROVE);
-    fe.setRiskScore(score);
+private ScoringResult createScoringResult(){
+    ScoringResult res = new ScoringResult();
+    res.setRiskScore(new BigDecimal("0.18060"));
+    res.setDecision(Assessment.APPROVE);
     
-    when(ruleEngine.evaluate(any(), anyLong(), anyBoolean(), anyBoolean())).thenReturn(fe);
-    when(transferRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+    return res;
 }
+
+
+
+
 
 }

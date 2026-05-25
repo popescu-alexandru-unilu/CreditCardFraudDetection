@@ -3,7 +3,7 @@ data-source add \
 --name=RiskDetectionCreditCard \
 --jndi-name=java:/jdbc/RiskDetection \
 --driver-name=oracle \
---connection-url=jdbc:oracle:thin:@//localhost:1521/XEPDB1 \
+--connection-url=jdbc:oracle:thin:@//172.29.64.1:1521/XEPDB1 \
 --user-name=admin \
 --password=unilu \
 --min-pool-size=5 \

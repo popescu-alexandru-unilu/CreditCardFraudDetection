@@ -1,17 +1,22 @@
 :root {
-    --bg1: #061524;
-    --bg2: #17314f;
-    --panel-bg: rgba(7,23,39,0.78);
-    --text: #f5f7ff;
-    --muted: #9ab6cf;
-    --border: rgba(255,255,255,0.12);
+    --bg-main: #0a0c10;
+    --bg-acc: #161b22;
+    --panel-bg: #0d1117;
+    --text-bright: #f0f6fc;
+    --text-dim: #8b949e;
+    --border-color: #30363d;
+     --text: var(--text-bright);
+    --muted: var(--text-dim);
+    --bg1: #09111d;
+    --bg2: #152238;
+    --border: var(--border-color);
 
-    --primary1: #1dd9a6;
-    --primary2:#25a1de;
+    --brand-primary1: #58a6ff;
+    --brand-sec2:#1f6feb;
     
-    --ok: #2fd4a7;
-    --warn: #ffc145;
-    --danger: #ff4f5f;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --danger: #f85149;
 
 }
 
@@ -48,10 +53,11 @@ header h1 {
 
 .panel{
     background: var(--panel-bg);
-    border: 1px solid var(--border);
-    border-radius:14px;
-    padding:16px;
-    margin-bottom:16px;
+    border: 1px solid var(--border-color);
+    border-radius:12px;
+    padding:24px;
+    margin-bottom:20px;
+    transition: transform 0.2s ease;
 }
 
 .grid{
@@ -70,28 +76,31 @@ label{
     font-size: 0.9rem;
     color: var(--muted);
 }
-input,select,button{
-    border: 1px solid var(--border);
-    border-radius:8px;
-    padding:10px;
-    font-family:inherit;
-    font-size:0.95rem;
+input,select{
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-bright);
+    padding:12px;
+    transition: border-color 0.2s
 }
 
-input,select{
-    background: rgba(2,12,22,0.65);
-    color: var(--text);
+input:focus, select:focus{
+   outline: none;
+   border-color:var(--brand-primary1);
+    box-shadow: 0 0 0 3px rgba(88,166,255,0.1);
 }
 button{
-    background: linear-gradient(90deg,var(--primary1),var(--primary2));
-    color: #061524;
-    font-weight: 700;
-    cursor: pointer;
+    background: var(--brand-sec2);
+    color: white;
+    border:none;
+    padding:12px 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
-button:disabled{
-opacity:0.6;
-cursor:not-allowed;
+button:hover:not(:disabled){
+background: var(--brand-primary1);
+box-shadow: 0 0 15px rgba(88,166,255,0.3);
 
 }
 .error{
@@ -120,16 +129,16 @@ cursor:not-allowed;
     margin-top:8px;
 }
 .badge.approve{
-    background: rgba(47,212,167,0.2);
+    background: rgba(63,185,80,0.15);
     color: var(--ok);
 }
 
 .badge.review{
-    background:rgba(255,193,69,0.2);
+    background:rgba(210,193,34,0.15);
     color: var(--danger);
 }
 .badge.block{
-    background:rgba(255,79,95,0.2);
+    background:rgba(248,81,73,0.15);
     color: var(--danger);
 }
 
@@ -153,7 +162,7 @@ th{
 }
 @media (max-width:768px){
     .app{
-        padding:14x;
+        padding:14px;
     }
     .panel {
         padding: 12px;

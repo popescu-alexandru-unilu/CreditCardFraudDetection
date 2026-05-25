@@ -29,26 +29,16 @@ async function apiRequest(path, options){
     if (response.status === 204)return null;
     return response.json();
 }
-function buildQueryString(filters){
-    const params =new URLSearchParams();
-    Object.keys(filters ||{}).forEach((key) => {
-        const value = filters[key]
-        if ( value !== undefined && value !== null && value !== "" ){
-            params.append(key,String(value));
-        }
-    });
 
-    const qs = params.toString();
-    return qs ? `?${qs}`: "";
+export function getTransferStatus(id){
+    return apiRequest(`/transactions/${id}/status`);
 }
+
 export function submitTransfer(payload){
-    return apiRequest("/transfer",{
+    return apiRequest("/transactions/score",{
         method: "POST",
         body: JSON.stringify(payload),
     });
 }
-export function searchTransfer(filters){
-    const query = buildQueryString(filters);
-    return apiRequest(`/transfer${query}`);
 
-}
+

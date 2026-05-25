@@ -1,159 +1,79 @@
 import React, {useState} from  "react";
-const Initial_Form = {
-    externalRef: "",
-    cardToken: "",
-    amount: "",
-    currency:"EUR",
-    vendorId: "",
-    vendorCountry: "RO",
-    customerId: "",
-    ipAddress: "",
-    transferTime: "",
-
+ const Initial_Form = {
+ city: "", merchant: "",amount: "",zip:"",lat: "",street: "", state:"",firstName:"", lastName:"",job:"",transNum:"",unixTime:"",merchLat:"",merchLong:"",dob:"",cityPop:"", gender:"",category:"",creditCardNum:"",longitude:"", transDateTransTime:"",
 };
-function buildPayLoad(form){
-    return {
-        externalRef: form.externalRef.trim(),
-        cardToken: form.cardToken.trim(),
-        amount:Number(form.amount),
-        currency: form.currency.trim().toUpperCase(),
-        vendorId: form.vendorId.trim(),
-        vendorCountry: form.vendorCountry.trim().toUpperCase(),
-        customerId: form.customerId.trim(),
-        ipAddress: form.ipAddress.trim(),
-        transferTime: form.transferTime,
-
-    };
-}
+const basicField=[
+    {name : "transDateTransTime", label:"Date&Time", type: "datetime-local"},
+    {name : "merchant", label:"Merchant", },
+    {name : "category", label:"Category"},
+    {name : "amount", label:"Amount", type: "number"},
+    {name : "transNum", label:"Transaction #"},
+    {name : "gender", label:"Gender"},
+    {name : "job", label:"Job"},
+    {name : "dob", label:"Date of Birth", type: "date"},
+    {name : "city", label:"City"},
+    {name : "state", label:"State"},
+    {name : "zip", label:"Zip"},
+    
+]
+const advanceField=[
+    {name : "creditCardNum", label:"Card Number"},
+    {name : "firstName", label:"First Name"},
+    {name : "lastName", label:"Last Name"},
+    {name : "street", label:"Street"},
+    {name : "lat", label:"Latitude"},
+    {name : "longitude", label:"Longitude",type: "number" },
+    {name : "cityPop", label:"City Population", type: "number" },
+    {name : "merchLat", label:"Merchant Latitude" ,type: "number" },
+    {name : "merchLong", label:"Merchant Longitude", type: "number" },
+    {name : "unixTime", label:"Unix Time", type: "number" },
+]
 export default function TransferForm({onSubmit, isSubmitting}){
     const[form,setForm]=useState(Initial_Form);
+    const[showAdvanced,setShowAdvanced]=useState(false);
     function handleChange(e){
-        const{name,value} = e.target;
-        setForm((prev) => ({...prev,[name]:value}));
+       const{name,value}=e.target;
+       const extra=name==="transDateTransTime"?{unixTime:value?String(Math.floor(new Date(value).getTime()/1000)):""}:{};
+        setForm({...form, [name]:value, ...extra});
     }
     function handleSubmit(e){
         e.preventDefault();
-        const payload =buildPayLoad(form);
-        onSubmit(payload)
+        
+        onSubmit({
+            ...form,
+            transDateTransTime:form.transDateTransTime? new Date(form.transDateTransTime).getTime():""});
+
+        
     }
-    const disabled = Boolean(isSubmitting);
+    function renderFields(fields){
+        return fields.map((f)=>(
+            <label key={f.name}>
+                {f.label}
+                <input
+                  name={f.name}
+                  value={form[f.name]}
+                  type={f.type||"text"}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  />
+                  </label>
+        ));
+    }
+
+    
     return(
         <section className="panel">
             <h2>Submit Transaction</h2>
             
-        <form className="grid" onSubmit={handleSubmit}>
-            <label>
-                External Ref
-            <input  
-             name="externalRef"
-             value ={form.externalRef}
-             onChange={handleChange}
-             disabled={disabled}
-             required
-             />    
-            </label> 
-
-            <label>
-                Card Token 
-                <input 
-                    name="cardToken"
-                    value={form.cardToken}
-                    onChange={handleChange}
-                    disabled={disabled}
-                    required
-                    />
-            </label>  
-
-            <label>
-                Amount 
-                <input 
-                name="amount"
-                type ="number"
-                step="0.01"
-                min="0.01"
-                value={form.amount}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-            <label>
-                Currency 
-                <input 
-                name="currency"
-                maxLength ={3}
-                
+        <form onSubmit={handleSubmit}>
+        <div className="grid"> {renderFields(basicField)} </div>
             
-                value={form.currency}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
 
-                 <label>
-                Vendor Id 
-                <input 
-                name="vendorId"
-            
-                value={form.vendorId}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-
-                <label>
-                Vendor Country
-                <input 
-                name="vendorCountry"
-            
-                value={form.vendorCountry}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-                <label>
-                Customer Id 
-                <input 
-                name="customerId"
-            
-                value={form.customerId}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-                <label>
-                Ip Address 
-                <input 
-                name="ipAddress"
-            
-                value={form.ipAddress}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-                <label>
-                Transfer Time 
-                <input 
-                name="transferTime"
-                type="datetime-local"
-                value={form.transferTime}
-                onChange={handleChange}
-                disabled={disabled}
-                required
-                />
-            </label>  
-
-            <button type ="submit" disabled={disabled}>
+              <button type="button" onClick={() => setShowAdvanced(!showAdvanced)}>
+                {showAdvanced ? "Hide":"Show"}
+              </button>
+                {showAdvanced&&<div className="grid compact ">{renderFields(advanceField)}</div>}
+            <button type ="submit" disabled={isSubmitting}>
                 {isSubmitting? " Processing..." :"Assess Transfer"}
 
             </button>

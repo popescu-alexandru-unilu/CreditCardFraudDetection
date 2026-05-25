@@ -6,11 +6,12 @@ import javax.ws.rs.container.ContainerResponseFilter;
 import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
+import java.util.Set;
  @Provider
  @PreMatching
  public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilter{
-    private static final String ALLOWED_METHODS = "GET, POST, PUT, DELETE, OPTIONS, HEAD";
-    private static final String ALLOWED_HEADERS = "origin, content-type, accept, authorization";
+    private static final String ALLOWED_METHODS =  " DELETE,POST,  OPTIONS,PUT,GET, HEAD";
+    private static final String ALLOWED_HEADERS = " origin, authorization, content-type, accept ";
 
     @Override
     public void filter(ContainerRequestContext requestContext){
@@ -20,6 +21,10 @@ import javax.ws.rs.ext.Provider;
             requestContext.abortWith(builder.build());
         }
     }
+    private static final Set<String> whitelistedSources=Set.of("http://localhost:5173",
+    "http://127.0.0.1:5173");
+
+    
 
      @Override
     public void filter(ContainerRequestContext requestContext,ContainerResponseContext responseContext){
@@ -28,10 +33,10 @@ import javax.ws.rs.ext.Provider;
 
     private void addCorsHeaders(ContainerRequestContext requestContext,Response.ResponseBuilder builder){
         String origin = requestContext.getHeaderString("Origin");
-        builder.header("Access-Control-Allow-Origin", origin != null ? origin : "*");
+        if (origin == null|| !whitelistedSources.contains(origin))return;
         builder.header("Vary", "Origin");
         builder.header("Access-Control-Allow-Headers", ALLOWED_HEADERS);
-        builder.header("Access-Control-Allow-Credentials", "true");
+        builder.header("Access-Control-Allow-Origin", origin);
         builder.header("Access-Control-Allow-Methods", ALLOWED_METHODS);
         builder.header("Access-Control-Max-Age", "86400");
 
@@ -39,10 +44,11 @@ import javax.ws.rs.ext.Provider;
     }
     private void addCorsHeaders(ContainerRequestContext requestContext,ContainerResponseContext responseContext){
         String origin = requestContext.getHeaderString("Origin");
-       responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", origin != null? origin : "*");
+         if (origin == null|| !whitelistedSources.contains(origin))return;
+       responseContext.getHeaders().putSingle("Access-Control-Allow-Origin", origin);
        responseContext.getHeaders().putSingle("Vary", "Origin");
        responseContext.getHeaders().putSingle("Access-Control-Allow-Headers", ALLOWED_HEADERS);
-       responseContext.getHeaders().putSingle("Access-Control-Allow-Credentials", "true");
+        
        responseContext.getHeaders().putSingle("Access-Control-Allow-Methods", ALLOWED_METHODS);
        responseContext.getHeaders().putSingle("Access-Control-Max-Age", "86400");
 

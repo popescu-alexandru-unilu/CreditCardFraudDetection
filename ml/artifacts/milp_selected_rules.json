@@ -1,0 +1,29 @@
+{
+  "selected_rules": [
+    "amt_ge_q95",
+    "night_transaction",
+    "late_hour_transaction"
+  ],
+  "threshold": 0.6667,
+  "status": "Optimal",
+  "rules": [
+    {
+      "feature": "amt",
+      "threshold": 196.15,
+      "operator": ">=",
+      "rule": "amt_ge_q95"
+    },
+    {
+      "feature": "is_night",
+      "threshold": 1.0,
+      "operator": ">=",
+      "rule": "night_transaction"
+    },
+    {
+      "feature": "hour",
+      "threshold": 22.0,
+      "operator": ">=",
+      "rule": "late_hour_transaction"
+    }
+  ]
+}
