@@ -1,28 +1,138 @@
-# Plan Files Index
+# Credit Card Fraud Detection
 
-This folder contains the project execution plan and day-by-day checklists.
+## Overview
+This project is a multi-part fraud detection demo for card transactions.
 
-## Rules
-1. Do not skip day gates.
-2. Each day must produce evidence artifacts, not only code changes.
-3. Every major change must map to a thesis claim and RTM row.
-4. Do not tune on the test split.
-5. Keep Track A and Track B results separate.
+It has 4 layers:
+- Frontend: React + Vite form for entering transaction data
+- Backend: Java EE REST API deployed as a WAR on WildFly
+- ML service: FastAPI service that scores transactions
+- Database: Oracle, used to persist submitted transactions and scoring results
 
-## Working Mode
-1. I implement all code and scripts.
-2. Codex reviews progress, checks plan compliance, and enforces gates.
-3. If a scope cut is needed, it must be written into `MASTER_PLAN.md` and RTM.
+The goal is simple:
+a student enters a transaction, the system sends it through the backend, the backend asks the ML service for a fraud decision, then the backend stores the result and returns the final decision to the UI.
 
-## Order
-1. `MASTER_PLAN.md`
-2. `DAY-01-ENV-BASELINE.md`
-3. `DAY-02-TRACEABILITY-BASELINE.md`
-4. `DAY-03-BACKEND-API-DTO.md`
-5. `DAY-04-RULE-ENGINE-SERVICE.md`
-6. `DAY-05-FRONTEND-DEMO-ORACLE.md`
-7. `DAY-06-IEEE-PREP-SPLIT.md`
-8. `DAY-07-TRACK-A-COMPARISON.md`
-9. `DAY-08-TRACK-B-COMPARISON.md`
-10. `DAY-09-THRESHOLDS-REPORTS-REPRO.md`
-11. `DAY-10-THESIS-EVIDENCE-PACK.md`
+## Architecture
+- `frontend/`: React client
+- `backend/`: Java EE API, persistence, service logic, tests
+- `ml/`: FastAPI scoring service with XGBoost primary scoring and MILP fallback logic
+- `databaseOracle/`: Oracle schema and cleanup scripts
+- `docs/`: traceability, runbooks, evidence
+
+## App Workflow In Simple Terms
+1. The user fills in the transaction form in the frontend.
+2. The frontend sends a POST request to the backend endpoint:
+   `/api/transactions/score`
+3. The Java backend converts the request into a `TransactionSubmission` entity and saves it first.
+4. The backend builds a JSON payload for the ML service.
+5. The backend calls the primary ML endpoint:
+   `/score-transaction`
+6. Inside the ML service, a MILP screen runs first.
+   If it finds a hard block case, it returns a block decision immediately.
+7. If there is no hard block, the XGBoost model calculates a fraud probability.
+8. The ML service returns:
+   `decision`, `risk_score`, `threshold`, `model_used`, `scoring_path`, `scoring_version`
+9. If the primary scoring call fails, the Java backend calls the fallback endpoint:
+   `/score-transaction-fallback`
+10. The backend saves the scoring result in Oracle.
+11. The backend returns the final response to the frontend.
+12. The frontend shows the transaction id, decision, risk score, model, scoring path, and threshold.
+
+## Current Main Endpoints
+- `POST /api/transactions/score`
+- `GET /api/transactions/{id}/status`
+- ML health check: `GET /health`
+- ML primary scoring: `POST /score-transaction`
+- ML fallback scoring: `POST /score-transaction-fallback`
+
+## Prerequisites
+- JDK 17
+- Maven 3.x
+- WildFly 23
+- Oracle database with the project schema
+- Python 3.x with FastAPI, Uvicorn, Pandas, Scikit-learn, XGBoost, Pydantic
+- Node.js and npm
+
+## Database Setup
+Run the Oracle schema script from:
+- `databaseOracle/CreditCardFraudDetectionSchema.sql`
+
+The backend expects a WildFly datasource bound at:
+- `java:/jdbc/RiskDetection`
+
+## Run The ML Service
+From the repository root:
+```powershell
+python -m uvicorn ml.main:app --host 127.0.0.1 --port 8000 --reload
+cd ml
+python -m uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+Build And Deploy The Backend
+Start WildFly:
+
+powershell
+
+& "$env:JBOSS_HOME\bin\standalone.bat"
+Build the WAR:
+
+powershell
+
+cd backend
+mvn clean package
+Deploy the WAR:
+
+powershell
+
+Copy-Item .\target\backend.war "$env:JBOSS_HOME\standalone\deployments\" -Force
+Run The Frontend
+powershell
+
+cd frontend
+npm install
+npm run dev
+Rebuild Commands
+Backend rebuild:
+
+powershell
+
+cd backend
+mvn clean package
+Backend tests:
+
+powershell
+
+cd backend
+mvn test
+Frontend production build:
+
+powershell
+
+cd frontend
+npm run build
+Frontend preview build:
+
+powershell
+
+cd frontend
+npm run preview
+Smoke Test
+Use the sample payload already present in the repo:
+
+powershell
+
+$body = Get-Content .\payload.json -Raw
+Invoke-RestMethod -Uri "http://localhost:8080/backend/api/transactions/score" -Method POST -ContentType "application/json" -Body $body
+Then check status:
+
+powershell
+
+Invoke-RestMethod -Uri "http://localhost:8080/backend/api/transactions/{id}/status" -Method GET
+Important Note
+The frontend API base URL may need adjustment depending on deployment context.
+The current WAR name is backend, so the backend is typically reachable at:
+
+http://localhost:8080/backend/api
+
+
+
+
+
